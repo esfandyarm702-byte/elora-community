@@ -48,11 +48,30 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
     filter: brightness(1.15) drop-shadow(0 0 28px #f5d47a);
   }
 }
+  .logo-moon {
+  color: #e6e6f0;
+  text-shadow: 0 0 12px #dce3f5, 0 0 25px #aebbd0;
+}
+
+.logo-text {
+  background: linear-gradient(90deg, #e6e6f0, #f5d47a, #e6e6f0);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: eloraShine 3s linear infinite;
+}
+
+@keyframes eloraShine {
+  to {
+    background-position: 200% center;
+  }
+}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">☾ ELORA</div>
+<div class="logo"><span class="logo-moon">☾</span> <span class="logo-text">ELORA</span></div>
 <nav>
 <a href="#home">خانه</a>
 <a href="#videos">ویدیوها</a>
