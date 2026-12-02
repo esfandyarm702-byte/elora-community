@@ -16,11 +16,16 @@ a{color:inherit;text-decoration:none}
 header{padding:20px 6%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid #80652e;background:#100e08}
 .logo{
   font-family:Georgia,serif;
-  font-size:34px;
+  font-size:36px;
   font-weight:900;
-  letter-spacing:3px;
-  color:#f5d47a;
-  text-shadow:0 0 8px #d6a83b,2px 2px 2px #000;
+  letter-spacing:4px;
+  background:linear-gradient(110deg,#8a641e,#fff0a6,#d6a83b,#fff8d6,#8a641e);
+  background-size:250% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:eloraShine 3s linear infinite;
+  filter:drop-shadow(0 0 8px #d6a83b);
 }
 nav{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#e5d5aa}
 nav a:hover{color:#f5d47a;text-shadow:0 0 12px #d6a83b}
