@@ -36,6 +36,18 @@ h2{font-size:29px;margin:12px 0}
 .wide{max-width:760px;margin:28px auto;padding:45px 20px}
 footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#bda9ca}
 @media(max-width:650px){header{justify-content:center}nav{justify-content:center;gap:13px}.hero{min-height:460px}.moon{font-size:85px}section{padding:60px 5%}}
+  #home > img {
+  animation: eloraGlow 4s ease-in-out infinite;
+}
+
+@keyframes eloraGlow {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 8px #d6a83b);
+  }
+  50% {
+    filter: brightness(1.15) drop-shadow(0 0 28px #f5d47a);
+  }
+}
 </style>
 </head>
 <body>
