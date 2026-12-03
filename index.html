@@ -151,11 +151,11 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 <header>
 <div class="logo"><span class="logo-moon">☾</span> <span class="logo-text">ELORA</span></div>
 <nav>
-<a href="#home">خانه</a>
-<a href="#videos">ویدیوها</a>
-<a href="#challenges">چالش‌ها</a>
-<a href="#tournaments">تورنمنت‌ها</a>
-<a href="#winners">قهرمانان</a>
+<a href="#home" onclick="showEloraSection('section-menu'); return false;">خانه</a>
+<a href="#videos" onclick="showEloraSection('videos'); return false;">ویدیوها</a>
+<a href="#challenges" onclick="showEloraSection('challenges'); return false;">چالش‌ها</a>
+<a href="#tournaments" onclick="showEloraSection('tournaments'); return false;">تورنمنت‌ها</a>
+<a href="#winners" onclick="showEloraSection('winners'); return false;">قهرمانان</a>
 </nav>
 </header>
 <main>
@@ -178,21 +178,38 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 </div>
 </div>
 </div>
-<section id="videos">
-<h2>🎬 لحظه‌های افسانه‌ای</h2>
-<div class="card wide">گالری ویدیوهای ELORA به‌زودی</div>
+<section id="section-menu">
+  <h2>قلمرو ELORA</h2>
+  <div class="grid">
+    <a class="card wide" href="#videos" onclick="showEloraSection('videos'); return false;">🎬 دیدن ویدیوها</a>
+    <a class="card wide" href="#challenges" onclick="showEloraSection('challenges'); return false;">⚡ دیدن چالش‌ها</a>
+    <a class="card wide" href="#tournaments" onclick="showEloraSection('tournaments'); return false;">🏆 دیدن تورنمنت‌ها</a>
+    <a class="card wide" href="#winners" onclick="showEloraSection('winners'); return false;">👑 دیدن قهرمانان</a>
+  </div>
 </section>
-<section id="challenges">
-<h2>⚡ چالش‌ها</h2>
-<div class="card wide">چالش‌های جذاب ELORA به‌زودی</div>
+
+<section id="videos" style="display:none">
+  <button type="button" onclick="showEloraSection('section-menu')">← بازگشت</button>
+  <h2>🎬 لحظه‌های افسانه‌ای</h2>
+  <div class="card wide">گالری ویدیوهای ELORA به‌زودی</div>
 </section>
-<section id="tournaments">
-<h2>🏆 تورنمنت‌ها</h2>
-<div class="card wide">رقابت‌های آینده ELORA به‌زودی</div>
+
+<section id="challenges" style="display:none">
+  <button type="button" onclick="showEloraSection('section-menu')">← بازگشت</button>
+  <h2>⚡ چالش‌ها</h2>
+  <div class="card wide">چالش‌های جذاب ELORA به‌زودی</div>
 </section>
-<section id="winners">
-<h2>👑 قهرمانان</h2>
-<div class="card wide">معرفی قهرمانان ELORA به‌زودی</div>
+
+<section id="tournaments" style="display:none">
+  <button type="button" onclick="showEloraSection('section-menu')">← بازگشت</button>
+  <h2>🏆 تورنمنت‌ها</h2>
+  <div class="card wide">رقابت‌های آینده ELORA به‌زودی</div>
+</section>
+
+<section id="winners" style="display:none">
+  <button type="button" onclick="showEloraSection('section-menu')">← بازگشت</button>
+  <h2>👑 قهرمانان</h2>
+  <div class="card wide">معرفی قهرمانان ELORA به‌زودی</div>
 </section>
 </main>
 <footer>☾ ELORA | قلمرو افتخار و رقابت<br>© ELORA Community</footer>
@@ -234,26 +251,42 @@ async function loadEloraContent(table, sectionId) {
   const oldGrid = section.querySelector(".elora-dynamic-grid");
   if (oldGrid) oldGrid.remove();
 
+  if (!data || data.length === 0) return;
+
   const grid = document.createElement("div");
   grid.className = "grid elora-dynamic-grid";
 
-  if (!data || data.length === 0) return;
-
-  data.forEach(item => {
+  data.forEach((item, index) => {
     const card = document.createElement("article");
     card.className = "card";
+
+    const number = document.createElement("div");
+    number.textContent = "شماره " + (index + 1);
+    number.style.cssText =
+      "color:#d4af37;font-weight:bold;margin-bottom:12px";
+    card.appendChild(number);
 
     const imageUrl = table === "videos"
       ? item.thumbnail_url
       : item.image_url;
 
-    if (imageUrl) {
+    if (item.video_url) {
+      const video = document.createElement("video");
+      video.src = item.video_url;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      if (imageUrl) video.poster = imageUrl;
+      video.style.cssText =
+        "width:100%;max-height:320px;border-radius:12px;background:#000";
+      card.appendChild(video);
+    } else if (imageUrl) {
       const image = document.createElement("img");
       image.src = imageUrl;
       image.alt = item.title || "ELORA";
       image.loading = "lazy";
       image.style.cssText =
-        "width:100%;max-height:220px;object-fit:cover;border-radius:12px";
+        "width:100%;max-height:320px;object-fit:cover;border-radius:12px";
       card.appendChild(image);
     }
 
@@ -264,6 +297,7 @@ async function loadEloraContent(table, sectionId) {
     if (item.description) {
       const description = document.createElement("p");
       description.textContent = item.description;
+      description.style.cssText = "white-space:pre-wrap;line-height:2";
       card.appendChild(description);
     }
 
@@ -271,16 +305,6 @@ async function loadEloraContent(table, sectionId) {
       const date = document.createElement("p");
       date.textContent = "تاریخ شروع: " + item.start_date;
       card.appendChild(date);
-    }
-
-    if (table === "videos" && item.video_url) {
-      const link = document.createElement("a");
-      link.href = item.video_url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "مشاهده ویدیو";
-      link.className = "btn";
-      card.appendChild(link);
     }
 
     grid.appendChild(card);
@@ -307,6 +331,35 @@ async function loadEloraSite() {
 }
 
 loadEloraSite();
+</script>
+  <script>
+function showEloraSection(sectionId) {
+  const sections = [
+  "section-menu",
+  "videos",
+  "challenges",
+  "tournaments",
+  "winners"
+];
+
+const home = document.getElementById("home");
+if (home) {
+  home.style.display = sectionId === "section-menu" ? "grid" : "none";
+}
+
+  sections.forEach(id => {
+    const section = document.getElementById(id);
+    if (section) {
+      section.style.display = id === sectionId ? "block" : "none";
+    }
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  showEloraSection("section-menu");
+});
 </script>
 </body>
 </html>
