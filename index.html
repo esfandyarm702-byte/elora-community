@@ -206,5 +206,107 @@ setInterval(() => {
   slides[currentSlide].classList.add('active');
 }, 4000);
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const ELORA_SUPABASE_URL = "https://yorzbeaqlpjundrogmzh.supabase.co";
+const ELORA_SUPABASE_KEY = "sb_publishable_6E1zpo4L9DahpIQX2UsxVw_kLcvinYE";
+
+const eloraDB = supabase.createClient(
+  ELORA_SUPABASE_URL,
+  ELORA_SUPABASE_KEY
+);
+
+async function loadEloraContent(table, sectionId) {
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+
+  const { data, error } = await eloraDB
+    .from(table)
+    .select("*")
+    .eq("published", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("ELORA content error:", error);
+    return;
+  }
+
+  const oldGrid = section.querySelector(".elora-dynamic-grid");
+  if (oldGrid) oldGrid.remove();
+
+  const grid = document.createElement("div");
+  grid.className = "grid elora-dynamic-grid";
+
+  if (!data || data.length === 0) return;
+
+  data.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const imageUrl = table === "videos"
+      ? item.thumbnail_url
+      : item.image_url;
+
+    if (imageUrl) {
+      const image = document.createElement("img");
+      image.src = imageUrl;
+      image.alt = item.title || "ELORA";
+      image.loading = "lazy";
+      image.style.cssText =
+        "width:100%;max-height:220px;object-fit:cover;border-radius:12px";
+      card.appendChild(image);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "";
+    card.appendChild(title);
+
+    if (item.description) {
+      const description = document.createElement("p");
+      description.textContent = item.description;
+      card.appendChild(description);
+    }
+
+    if (table === "tournaments" && item.start_date) {
+      const date = document.createElement("p");
+      date.textContent = "تاریخ شروع: " + item.start_date;
+      card.appendChild(date);
+    }
+
+    if (table === "videos" && item.video_url) {
+      const link = document.createElement("a");
+      link.href = item.video_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "مشاهده ویدیو";
+      link.className = "btn";
+      card.appendChild(link);
+    }
+
+    grid.appendChild(card);
+  });
+
+  const heading = section.querySelector("h2");
+  if (heading) {
+    heading.insertAdjacentElement("afterend", grid);
+  } else {
+    section.appendChild(grid);
+  }
+
+  const placeholder = section.querySelector(".card.wide");
+  if (placeholder) placeholder.remove();
+}
+
+async function loadEloraSite() {
+  await Promise.all([
+    loadEloraContent("videos", "videos"),
+    loadEloraContent("challenges", "challenges"),
+    loadEloraContent("tournaments", "tournaments"),
+    loadEloraContent("winners", "winners")
+  ]);
+}
+
+loadEloraSite();
+</script>
 </body>
 </html>
