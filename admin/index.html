@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELORA | پنل مدیریت</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff5d6;font-family:Tahoma,sans-serif;padding:24px}
+.container{max-width:950px;margin:auto}
+h1,h2{color:#f5d47a}
+.panel,.card{background:#17130c;border:1px solid #80652e;border-radius:16px;padding:22px;margin:18px 0}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#090909;color:white;border:1px solid #80652e;border-radius:9px}
+button{padding:12px 18px;margin:5px;border:1px solid #c59b48;border-radius:9px;background:#8a641e;color:white;cursor:pointer}
+button:hover{background:#b38a36}
+.danger{background:#702828}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}
+.item{border-bottom:1px solid #493b22;padding:15px 0}
+.muted{color:#c7b98f;font-size:13px}
+.hidden{display:none}
+label{display:block;color:#e5d5aa}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>☾ ELORA | پنل مدیریت</h1>
+
+<div id="login" class="panel">
+<h2>ورود مدیر</h2>
+<label>ایمیل مدیر</label>
+<input id="email" type="email" placeholder="ایمیل حساب مدیر">
+<label>رمز عبور</label>
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="login()">ورود به پنل</button>
+<p id="loginMessage" class="muted"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="panel">
+<span>مدیریت محتوای ELORA</span>
+<button onclick="logout()" style="float:left">خروج</button>
+</div>
+
+<div class="tabs">
+<button onclick="selectTable('videos')">ویدیوها</button>
+<button onclick="selectTable('challenges')">چالش‌ها</button>
+<button onclick="selectTable('tournaments')">تورنمنت‌ها</button>
+<button onclick="selectTable('winners')">قهرمانان</button>
+</div>
+
+<div class="panel">
+<h2 id="sectionTitle">ویدیوها</h2>
+<h3 id="formTitle">افزودن محتوای جدید</h3>
+<input id="contentTitle" placeholder="عنوان">
+<textarea id="description" placeholder="توضیحات"></textarea>
+
+<div id="videoField">
+<label>لینک ویدیو</label>
+<input id="videoUrl" placeholder="لینک ویدیو">
+</div>
+
+<div id="dateField" class="hidden">
+<label>تاریخ شروع تورنمنت</label>
+<input id="startDate" type="date">
+</div>
+
+<label>لینک تصویر (اختیاری)</label>
+<input id="imageUrl" placeholder="https://...">
+
+<label>یا انتخاب تصویر از دستگاه</label>
+<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+
+<label>ترتیب نمایش</label>
+<input id="sortOrder" type="number" value="0">
+
+<label>
+<input id="published" type="checkbox" style="width:auto">
+ انتشار در سایت
+</label>
+
+<button onclick="saveContent()">ذخیره محتوا</button>
+<button onclick="resetForm()">لغو ویرایش</button>
+<p id="message" class="muted"></p>
+</div>
+
+<div class="panel">
+<h2>محتوای ثبت‌شده</h2>
+<div id="contentList"></div>
+</div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://yorzbeaqlpjundrogmzh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6E1zpo4L9DahpIQX2UsxVw_kLcvinYE";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const names = {
+ videos:"ویدیوها",
+ challenges:"چالش‌ها",
+ tournaments:"تورنمنت‌ها",
+ winners:"قهرمانان"
+};
+
+let currentTable = "videos";
+let editingId = null;
+let currentImageUrl = "";
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const message = document.getElementById("loginMessage");
+ message.textContent = "در حال بررسی...";
+
+ const {error} = await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  message.textContent = "ورود ناموفق بود. ایمیل و رمز عبور را بررسی کن.";
+  return;
+ }
+
+ await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data,error} = await db.rpc("is_site_admin");
+
+ if(error || data !== true){
+  await db.auth.signOut();
+  document.getElementById("loginMessage").textContent =
+   "این حساب اجازه ورود به پنل مدیریت را ندارد.";
+  return;
+ }
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ selectTable(currentTable);
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+async function selectTable(table){
+ currentTable = table;
+ editingId = null;
+
+ document.getElementById("sectionTitle").textContent = names[table];
+ document.getElementById("videoField").classList.toggle("hidden",table !== "videos");
+ document.getElementById("dateField").classList.toggle("hidden",table !== "tournaments");
+
+ resetForm();
+ await loadContent();
+}
+
+function resetForm(){
+ editingId = null;
+ currentImageUrl = "";
+ document.getElementById("formTitle").textContent = "افزودن محتوای جدید";
+ document.getElementById("contentTitle").value = "";
+ document.getElementById("description").value = "";
+ document.getElementById("videoUrl").value = "";
+ document.getElementById("startDate").value = "";
+ document.getElementById("imageUrl").value = "";
+ document.getElementById("imageFile").value = "";
+ document.getElementById("sortOrder").value = "0";
+ document.getElementById("published").checked = false;
+ document.getElementById("message").textContent = "";
+}
+
+async function loadContent(){
+ const list = document.getElementById("contentList");
+ list.textContent = "در حال دریافت اطلاعات...";
+
+ const {data,error} = await db.from(currentTable)
+  .select("*").order("sort_order",{ascending:true});
+
+ if(error){
+  list.textContent = "خطا در دریافت محتوا: " + error.message;
+  return;
+ }
+
+ list.innerHTML = "";
+
+ if(!data.length){
+  list.textContent = "هنوز محتوایی ثبت نشده است.";
+  return;
+ }
+
+ data.forEach(item=>{
+  const div = document.createElement("div");
+  div.className = "item";
+
+  const title = document.createElement("strong");
+  title.textContent = item.title;
+
+  const status = document.createElement("p");
+  status.className = "muted";
+  status.textContent = item.published ? "منتشر شده" : "پیش‌نویس";
+
+  const edit = document.createElement("button");
+  edit.textContent = "ویرایش";
+  edit.onclick = ()=>editContent(item);
+
+  const remove = document.createElement("button");
+  remove.textContent = "حذف";
+  remove.className = "danger";
+  remove.onclick = ()=>deleteContent(item.id);
+
+  div.append(title,status,edit,remove);
+  list.appendChild(div);
+ });
+}
+
+async function saveContent(){
+ const title = document.getElementById("contentTitle").value.trim();
+ const message = document.getElementById("message");
+
+ if(!title){
+  message.textContent = "لطفاً عنوان را وارد کن.";
+  return;
+ }
+
+ message.textContent = "در حال ذخیره...";
+
+ let image = document.getElementById("imageUrl").value.trim() || currentImageUrl;
+ const file = document.getElementById("imageFile").files[0];
+
+ if(file){
+  if(file.size > 10 * 1024 * 1024){
+   message.textContent = "حجم تصویر نباید بیشتر از ۱۰ مگابایت باشد.";
+   return;
+  }
+
+  const allowed = ["image/jpeg","image/png","image/webp"];
+  if(!allowed.includes(file.type)){
+   message.textContent = "فرمت تصویر باید JPG، PNG یا WEBP باشد.";
+   return;
+  }
+
+  const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error:uploadError} = await db.storage
+   .from("elora-media").upload(path,file);
+
+  if(uploadError){
+   message.textContent = "خطا در بارگذاری تصویر: " + uploadError.message;
+   return;
+  }
+
+  image = db.storage.from("elora-media").getPublicUrl(path).data.publicUrl;
+ }
+
+ const record = {
+  title,
+  description:document.getElementById("description").value,
+  published:document.getElementById("published").checked,
+  sort_order:Number(document.getElementById("sortOrder").value) || 0
+ };
+
+ if(currentTable === "videos"){
+  record.video_url = document.getElementById("videoUrl").value.trim();
+  record.thumbnail_url = image || null;
+ }else{
+  record.image_url = image || null;
+ }
+
+ if(currentTable === "tournaments"){
+  record.start_date = document.getElementById("startDate").value || null;
+ }
+
+ let result;
+
+ if(editingId){
+  result = await db.from(currentTable).update(record).eq("id",editingId);
+ }else{
+  result = await db.from(currentTable).insert(record);
+ }
+
+ if(result.error){
+  message.textContent = "خطا در ذخیره: " + result.error.message;
+  return;
+ }
+
+ message.textContent = "محتوا با موفقیت ذخیره شد.";
+ resetForm();
+ await loadContent();
+}
+
+function editContent(item){
+ editingId = item.id;
+ currentImageUrl = currentTable === "videos" ? item.thumbnail_url || "" : item.image_url || "";
+
+ document.getElementById("formTitle").textContent = "ویرایش محتوا";
+ document.getElementById("contentTitle").value = item.title || "";
+ document.getElementById("description").value = item.description || "";
+ document.getElementById("videoUrl").value = item.video_url || "";
+ document.getElementById("startDate").value = item.start_date || "";
+ document.getElementById("imageUrl").value = currentImageUrl;
+ document.getElementById("sortOrder").value = item.sort_order || 0;
+ document.getElementById("published").checked = !!item.published;
+ document.getElementById("message").textContent = "در حال ویرایش: " + item.title;
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteContent(id){
+ if(!confirm("از حذف این محتوا مطمئنی؟")) return;
+
+ const {error} = await db.from(currentTable).delete().eq("id",id);
+
+ if(error){
+  alert("حذف انجام نشد: " + error.message);
+  return;
+ }
+
+ await loadContent();
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session) checkAdmin();
+});
+</script>
+</body>
+</html>
