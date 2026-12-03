@@ -69,7 +69,7 @@ label{display:block;color:#e5d5aa}
 <input id="imageUrl" placeholder="https://...">
 
 <label>یا انتخاب تصویر از دستگاه</label>
-<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
 
 <label>ترتیب نمایش</label>
 <input id="sortOrder" type="number" value="0">
@@ -149,7 +149,7 @@ async function selectTable(table){
  editingId = null;
 
  document.getElementById("sectionTitle").textContent = names[table];
- document.getElementById("videoField").classList.toggle("hidden",table !== "videos");
+ document.getElementById("videoField").classList.remove("hidden");
  document.getElementById("dateField").classList.toggle("hidden",table !== "tournaments");
 
  resetForm();
@@ -227,41 +227,51 @@ async function saveContent(){
  message.textContent = "در حال ذخیره...";
 
  let image = document.getElementById("imageUrl").value.trim() || currentImageUrl;
+ let video = document.getElementById("videoUrl").value.trim();
  const file = document.getElementById("imageFile").files[0];
 
  if(file){
-  if(file.size > 10 * 1024 * 1024){
-   message.textContent = "حجم تصویر نباید بیشتر از ۱۰ مگابایت باشد.";
+  if(file.size > 50 * 1024 * 1024){
+   message.textContent = "حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.";
    return;
   }
 
-  const allowed = ["image/jpeg","image/png","image/webp"];
-  if(!allowed.includes(file.type)){
-   message.textContent = "فرمت تصویر باید JPG، PNG یا WEBP باشد.";
+  const allowedImages = ["image/jpeg","image/png","image/webp"];
+  const allowedVideos = ["video/mp4","video/webm"];
+
+  if(!allowedImages.includes(file.type) && !allowedVideos.includes(file.type)){
+   message.textContent = "فرمت فایل پشتیبانی نمی‌شود.";
    return;
   }
 
   const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
   const {error:uploadError} = await db.storage
    .from("elora-media").upload(path,file);
 
   if(uploadError){
-   message.textContent = "خطا در بارگذاری تصویر: " + uploadError.message;
+   message.textContent = "خطا در بارگذاری فایل: " + uploadError.message;
    return;
   }
 
-  image = db.storage.from("elora-media").getPublicUrl(path).data.publicUrl;
+  const publicUrl = db.storage.from("elora-media").getPublicUrl(path).data.publicUrl;
+
+  if(allowedVideos.includes(file.type)){
+   video = publicUrl;
+  }else{
+   image = publicUrl;
+  }
  }
 
  const record = {
   title,
   description:document.getElementById("description").value,
+  video_url:video || null,
   published:document.getElementById("published").checked,
   sort_order:Number(document.getElementById("sortOrder").value) || 0
  };
 
  if(currentTable === "videos"){
-  record.video_url = document.getElementById("videoUrl").value.trim();
   record.thumbnail_url = image || null;
  }else{
   record.image_url = image || null;
@@ -288,7 +298,6 @@ async function saveContent(){
  resetForm();
  await loadContent();
 }
-
 function editContent(item){
  editingId = item.id;
  currentImageUrl = currentTable === "videos" ? item.thumbnail_url || "" : item.image_url || "";
