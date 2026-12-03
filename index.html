@@ -202,6 +202,26 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
   0%, 65% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
+  /* ثابت نگه داشتن کارت‌ها و نوشته‌ها */
+#section-menu .card,
+#section-menu .card * {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* فقط درخشش نور اطراف کارت */
+#section-menu .card {
+  box-shadow:
+    0 0 12px rgba(212,175,55,0.7),
+    0 0 25px rgba(192,192,192,0.4),
+    inset 0 0 15px rgba(212,175,55,0.15) !important;
+}
+
+/* برق متحرک روی پس‌زمینه کارت */
+#section-menu .card::before {
+  animation: eloraShine 4s linear infinite !important;
+}
 </style>
 </head>
 <body>
