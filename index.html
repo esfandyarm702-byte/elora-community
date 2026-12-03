@@ -145,6 +145,63 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 #home > div > div:nth-child(2) span:nth-child(5)::after {
   animation-delay: 0.8s;
 }
+  /* ELORA Royal Glow Cards */
+#section-menu .card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #17101f, #30200c, #100d18);
+  border: 1px solid rgba(212,175,55,0.8);
+  box-shadow:
+    0 0 12px rgba(212,175,55,0.45),
+    0 0 28px rgba(192,192,192,0.2),
+    inset 0 0 18px rgba(212,175,55,0.12);
+  animation: eloraGlow 3s ease-in-out infinite alternate;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#section-menu .card::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    110deg,
+    transparent 40%,
+    rgba(255,255,255,0.22) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  animation: eloraShine 4s infinite;
+  pointer-events: none;
+}
+
+#section-menu .card:hover {
+  transform: translateY(-6px) scale(1.025);
+  box-shadow:
+    0 0 18px rgba(255,215,0,0.8),
+    0 0 38px rgba(212,175,55,0.55),
+    0 0 55px rgba(220,220,220,0.3);
+}
+
+#section-menu .card {
+  color: #ffe9a6;
+  text-shadow: 0 0 10px rgba(255,215,0,0.65);
+}
+
+@keyframes eloraGlow {
+  from {
+    box-shadow: 0 0 10px rgba(212,175,55,0.35),
+                0 0 22px rgba(192,192,192,0.15);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(255,215,0,0.65),
+                0 0 35px rgba(192,192,192,0.35);
+  }
+}
+
+@keyframes eloraShine {
+  0%, 65% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
 </style>
 </head>
 <body>
