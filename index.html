@@ -162,7 +162,7 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 #section-menu .card::before {
   content: "";
   position: absolute;
-  inset: -50%;
+  inset: 0;
   background: linear-gradient(
     110deg,
     transparent 40%,
@@ -221,6 +221,22 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 /* برق متحرک روی پس‌زمینه کارت */
 #section-menu .card::before {
   animation: eloraShine 4s linear infinite !important;
+}
+  html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+
+#home {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.hero-slider {
+  max-width: 100%;
+  overflow: hidden;
 }
 </style>
 </head>
