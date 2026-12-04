@@ -50,7 +50,7 @@ label{display:block;color:#e5d5aa}
  <button onclick="selectTable('elora_comments')">مدیریت کامنت‌ها</button>
 </div>
 
-<div class="panel">
+<div class="panel" id="contentForm">
 <h2 id="sectionTitle">ویدیوها</h2>
 <h3 id="formTitle">افزودن محتوای جدید</h3>
 <input id="contentTitle" placeholder="عنوان">
@@ -167,7 +167,7 @@ async function selectTable(table){
  document.getElementById("sectionTitle").textContent = names[table];
 
  const isComments = table === "elora_comments";
-
+document.getElementById("contentForm").classList.toggle("hidden", isComments);
  document.getElementById("videoField").classList.toggle("hidden", isComments);
  document.getElementById("dateField").classList.toggle("hidden", isComments || table !== "tournaments");
 
