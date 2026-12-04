@@ -47,7 +47,10 @@ label{display:block;color:#e5d5aa}
 <button onclick="selectTable('challenges')">چالش‌ها</button>
 <button onclick="selectTable('tournaments')">تورنمنت‌ها</button>
 <button onclick="selectTable('winners')">قهرمانان</button>
- <button onclick="selectTable('elora_comments')">مدیریت کامنت‌ها</button>
+ <button onclick="selectTable('comments_videos')">کامنت‌های ویدیوها</button>
+<button onclick="selectTable('comments_challenges')">کامنت‌های چالش‌ها</button>
+<button onclick="selectTable('comments_tournaments')">کامنت‌های تورنمنت‌ها</button>
+<button onclick="selectTable('comments_winners')">کامنت‌های قهرمانان</button>
 </div>
 
 <div class="panel" id="contentForm">
@@ -118,6 +121,10 @@ const names = {
  tournaments:"تورنمنت‌ها",
  winners:"قهرمانان",
  elora_comments:"مدیریت کامنت‌ها"
+ comments_videos:"کامنت‌های ویدیوها",
+comments_challenges:"کامنت‌های چالش‌ها",
+comments_tournaments:"کامنت‌های تورنمنت‌ها",
+comments_winners:"کامنت‌های قهرمانان"
 };
 
 let currentTable = "videos";
