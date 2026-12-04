@@ -280,14 +280,65 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 </div>
 </div>
 <section id="section-menu">
+
+  <div id="elora-telegram" style="text-align:center; padding:20px; margin-bottom:20px; border:1px solid #c9a44c; border-radius:16px; background:#111;">
+
+    <a href="https://t.me/ELORA_PLATO"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="ورود به کانال تلگرام ELORA"
+       style="color:#c9a44c; text-decoration:none; display:inline-block;">
+
+      <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor" aria-hidden="true">
+        <path d="M22 2 2.8 9.4c-1.3.5-1.3 1.3-.2 1.7l4.9 1.5 1.9 6c.2.7.1 1 .8 1 .5 0 .8-.2 1.1-.5l2.8-2.7 5.8 4.3c1.1.6 1.9.3 2.2-1L24 3.7C24.3 2.1 23.4 1.4 22 2ZM9.5 12.3l10.8-6.8c.5-.3.9-.1.5.2l-8.9 8.1-.3 3.4-2.1-4.9Z"/>
+      </svg>
+
+    </a>
+
+    <h3 style="color:#d6b45b; margin:10px 0;">کانال رسمی ELORA</h3>
+
+    <p style="color:#ddd;">به قلمرو تلگرام الورا بپیوندید</p>
+
+    <a href="https://t.me/ELORA_PLATO"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block; color:#111; background:#d6b45b; padding:10px 22px; border-radius:10px; text-decoration:none; margin:5px;">
+       ورود به کانال
+    </a>
+
+    <button type="button"
+       onclick="copyEloraTelegram()"
+       style="color:#d6b45b; background:#222; border:1px solid #d6b45b; padding:10px 22px; border-radius:10px; margin:5px; cursor:pointer;">
+       کپی لینک کانال
+    </button>
+
+    <p id="telegram-copy-message" style="color:#d6b45b;"></p>
+
+  </div>
+
   <h2>قلمرو ELORA</h2>
+
   <div class="grid">
     <a class="card wide" href="#videos" onclick="showEloraSection('videos'); return false;">🎬 صحنه های جذاب</a>
     <a class="card wide" href="#challenges" onclick="showEloraSection('challenges'); return false;">⚡ اطلاع رسانی چالش‌ها</a>
     <a class="card wide" href="#tournaments" onclick="showEloraSection('tournaments'); return false;">🏆 اطلاع رسانی تورنمنت‌ها</a>
     <a class="card wide" href="#winners" onclick="showEloraSection('winners'); return false;">👑 قهرمانان تور و چالش ها</a>
   </div>
+
 </section>
+
+<script>
+function copyEloraTelegram() {
+  const link = "https://t.me/ELORA_PLATO";
+  const message = document.getElementById("telegram-copy-message");
+
+  navigator.clipboard.writeText(link).then(() => {
+    message.textContent = "لینک کانال کپی شد!";
+  }).catch(() => {
+    message.textContent = "کپی خودکار انجام نشد. لینک کانال: " + link;
+  });
+}
+</script>
 
 <section id="videos" style="display:none">
   <button type="button" onclick="showEloraSection('section-menu')">← بازگشت</button>
