@@ -260,12 +260,6 @@ async function saveContent(){
 
   const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 console.log("Storage URL:", SUPABASE_URL);
-  const { data: buckets, error: bucketError } = await db.storage.listBuckets();
-
-if (bucketError) {
-  message.textContent = "خطای بررسی Storage: " + bucketError.message;
-  return;
-}
 
 message.textContent = "باکت‌های قابل مشاهده: " +
   buckets.map(bucket => bucket.name).join(", ");
