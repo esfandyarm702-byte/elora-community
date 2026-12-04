@@ -483,11 +483,26 @@ async function loadEloraContent(table, sectionId) {
   card.appendChild(description);
 }
 
-    if (table === "tournaments" && item.start_date) {
-      const date = document.createElement("p");
-      date.textContent = "تاریخ شروع: " + item.start_date;
-      card.appendChild(date);
-    }
+   if (table === "tournaments") {
+  const schedule = document.createElement("p");
+
+  schedule.style.cssText =
+    "color:#d4af37;font-weight:bold;margin-top:12px;line-height:2";
+
+  if (item.start_day) {
+    schedule.textContent = "روز مسابقه: " + item.start_day;
+  }
+
+  if (item.start_time) {
+    schedule.textContent +=
+      (schedule.textContent ? " | " : "") +
+      "ساعت شروع: " + String(item.start_time).slice(0, 5);
+  }
+
+  if (schedule.textContent) {
+    card.appendChild(schedule);
+  }
+}
 await addEloraInteractions(card, table, item);
     grid.appendChild(card);
   }
