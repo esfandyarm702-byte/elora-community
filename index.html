@@ -522,7 +522,8 @@ async function addEloraInteractions(card, table, item) {
 
   const likeButton = document.createElement("button");
   const heartButton = document.createElement("button");
-
+likeButton.textContent = "👍 لایک";
+heartButton.textContent = "❤️ قلب";
   [likeButton, heartButton].forEach(button => {
     button.type = "button";
     button.style.cssText =
