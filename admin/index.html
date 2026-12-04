@@ -260,6 +260,8 @@ async function saveContent(){
 
   const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 console.log("Storage URL:", SUPABASE_URL);
+  const { data: buckets, error: bucketError } = await db.storage.listBuckets();
+console.log("Buckets:", buckets, "Error:", bucketError);
   const {error:uploadError} = await db.storage
    .from("elora-media").upload(path,file);
 
