@@ -60,13 +60,25 @@ label{display:block;color:#e5d5aa}
 <textarea id="description" placeholder="توضیحات"></textarea>
 
 <div id="videoField">
-<label>لینک ویدیو</label>
-<input id="videoUrl" placeholder="لینک ویدیو">
+  <label>لینک ویدیو</label>
+  <input id="videoUrl" placeholder="لینک ویدیو">
 </div>
 
 <div id="dateField" class="hidden">
-<label>تاریخ شروع تورنمنت</label>
-<input id="startDate" type="date">
+  <label>روز مسابقه</label>
+  <select id="startDay">
+    <option value="">انتخاب روز</option>
+    <option value="شنبه">شنبه</option>
+    <option value="یکشنبه">یکشنبه</option>
+    <option value="دوشنبه">دوشنبه</option>
+    <option value="سه‌شنبه">سه‌شنبه</option>
+    <option value="چهارشنبه">چهارشنبه</option>
+    <option value="پنجشنبه">پنجشنبه</option>
+    <option value="جمعه">جمعه</option>
+  </select>
+
+  <label>ساعت شروع مسابقه</label>
+  <input id="startTime" type="time">
 </div>
 
 <label>لینک تصویر (اختیاری)</label>
@@ -350,9 +362,10 @@ if(currentTable === "winners"){
   record.image_url = image || null;
  }
 
- if(currentTable === "tournaments"){
-  record.start_date = document.getElementById("startDate").value || null;
- }
+if(currentTable === "tournaments"){
+  record.start_day = document.getElementById("startDay").value || null;
+  record.start_time = document.getElementById("startTime").value || null;
+}
 
  let result;
 
@@ -379,7 +392,8 @@ function editContent(item){
  document.getElementById("contentTitle").value = item.title || "";
  document.getElementById("description").value = item.description || "";
  document.getElementById("videoUrl").value = item.video_url || "";
- document.getElementById("startDate").value = item.start_date || "";
+ document.getElementById("startDay").value = item.start_day || "";
+document.getElementById("startTime").value = item.start_time || "";
  document.getElementById("imageUrl").value = currentImageUrl;
  document.getElementById("sortOrder").value = item.sort_order || 0;
  document.getElementById("published").checked = !!item.published;
