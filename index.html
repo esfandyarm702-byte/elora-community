@@ -324,10 +324,10 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
   <h2>قلمرو ELORA</h2>
 
   <div class="grid">
-    <a class="card wide" href="#videos" onclick="showEloraSection('videos'); return false;">🎬 صحنه های جذاب</a>
-    <a class="card wide" href="#challenges" onclick="showEloraSection('challenges'); return false;">⚡ اطلاع رسانی چالش‌ها</a>
-    <a class="card wide" href="#tournaments" onclick="showEloraSection('tournaments'); return false;">🏆 اطلاع رسانی تورنمنت‌ها</a>
-    <a class="card wide" href="#winners" onclick="showEloraSection('winners'); return false;">👑 قهرمانان تور و چالش ها</a>
+    <a id="card-videos" class="card wide" href="#videos" onclick="showEloraSection('videos'); return false;">🎬 صحنه های جذاب</a>
+    <a id="card-challenges" class="card wide" href="#challenges" onclick="showEloraSection('challenges'); return false;">⚡ اطلاع رسانی چالش‌ها</a>
+    <a id="card-tournaments" class="card wide" href="#tournaments" onclick="showEloraSection('tournaments'); return false;">🏆 اطلاع رسانی تورنمنت‌ها</a>
+    <a id="card-winners" class="card wide" href="#winners" onclick="showEloraSection('winners'); return false;">👑 قهرمانان تور و چالش ها</a>
   </div>
 
 </section>
@@ -513,7 +513,19 @@ if (home) {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+function goToEloraCard(id) {
+  showEloraSection("section-menu");
 
+  setTimeout(function() {
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+  }, 150);
+}
 document.addEventListener("DOMContentLoaded", function() {
   showEloraSection("section-menu");
 });
