@@ -286,7 +286,9 @@ console.log("Storage URL:", SUPABASE_URL);
   published:document.getElementById("published").checked,
   sort_order:Number(document.getElementById("sortOrder").value) || 0
  };
-
+if(currentTable === "winners"){
+  record.name = title;
+}
  if(currentTable === "videos"){
   record.thumbnail_url = image || null;
  }else{
