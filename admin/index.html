@@ -217,10 +217,10 @@ async function loadContent(){
    div.className = "item";
 
    const author = document.createElement("strong");
-   author.textContent = item.Sender_name || "بدون نام";
+   author.textContent = item.Sender_name || item.sender_name || "بدون نام";
 
    const comment = document.createElement("p");
-   comment.textContent = item.Comment_text || "";
+   comment.textContent = item.Comment_text || item.comment_text || "";
 
    const remove = document.createElement("button");
    remove.textContent = "حذف کامنت";
