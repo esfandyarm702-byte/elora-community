@@ -95,7 +95,21 @@ label{display:block;color:#e5d5aa}
 const SUPABASE_URL = "https://yorzbeaqlpjundrogmzh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6E1zpo4L9DahpIQX2UsxVw_kLcvinYE";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true
+    },
+    global: {
+      headers: {
+        "x-client-info": "elora-admin"
+      }
+    }
+  }
+);
 
 const names = {
  videos:"ویدیوها",
