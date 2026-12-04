@@ -726,7 +726,12 @@ function goToEloraCard(id) {
 document.addEventListener("DOMContentLoaded", function() {
   showEloraSection("section-menu");
 });
+    eloraDB.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
     const resetBox = document.getElementById("reset-password-box");
+    if (resetBox) resetBox.style.display = "block";
+  }
+});
 
 eloraDB.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
