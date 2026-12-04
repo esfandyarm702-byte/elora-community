@@ -202,10 +202,13 @@ async function loadContent(){
  const list = document.getElementById("contentList");
  list.textContent = "در حال دریافت اطلاعات...";
 
- if(currentTable === "elora_comments"){
-  const {data,error} = await db
+ if(currentTable.startsWith("comments_")){
+  const section = currentTable.replace("comments_", "");
+
+const {data,error} = await db
    .from("elora_comments")
-   .select("*");
+   .select("*")
+   .like("post_id", section + ":%");
 
   if(error){
    list.textContent = "خطا در دریافت کامنت‌ها: " + error.message;
@@ -386,9 +389,16 @@ function editContent(item){
 }
 
 async function deleteContent(id){
- if(!confirm("از حذف این محتوا مطمئنی؟")) return;
+ if(!confirm("از حذف این کامنت یا محتوا مطمئنی؟")) return;
 
- const {error} = await db.from(currentTable).delete().eq("id",id);
+ const targetTable = currentTable.startsWith("comments_")
+  ? "elora_comments"
+  : currentTable;
+
+ const {error} = await db
+  .from(targetTable)
+  .delete()
+  .eq("id",id);
 
  if(error){
   alert("حذف انجام نشد: " + error.message);
