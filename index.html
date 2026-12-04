@@ -389,7 +389,14 @@ const ELORA_SUPABASE_KEY = "sb_publishable_4ZwCZlZ-KLlkqF9vNciD2w_tFXPfT_d";
 
 const eloraDB = supabase.createClient(
   ELORA_SUPABASE_URL,
-  ELORA_SUPABASE_KEY
+  ELORA_SUPABASE_KEY,
+  {
+    auth: {
+      detectSessionInUrl: true,
+      persistSession: true,
+      autoRefreshToken: true
+    }
+  }
 );
 
 async function loadEloraContent(table, sectionId) {
