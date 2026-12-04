@@ -258,7 +258,9 @@ console.log("ساخت دکمه حذف برای:", currentTable, item.id);
 
  const {data,error} = await db.from(currentTable)
   .select("*").order("sort_order",{ascending:true});
-
+console.log("جدول:", currentTable);
+console.log("داده‌ها:", data);
+console.log("خطا:", error);
  if(error){
   list.textContent = "خطا در دریافت محتوا: " + error.message;
   return;
