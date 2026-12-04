@@ -250,7 +250,7 @@ console.log("Storage URL:", SUPABASE_URL);
    .from("elora-media").upload(path,file);
 
   if(uploadError){
-   message.textContent = "خطا در بارگذاری فایل: " + uploadError.message;
+   message.textContent = "خطای آپلود: " + JSON.stringify(uploadError);
    return;
   }
 
