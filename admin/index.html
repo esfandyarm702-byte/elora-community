@@ -47,6 +47,7 @@ label{display:block;color:#e5d5aa}
 <button onclick="selectTable('challenges')">چالش‌ها</button>
 <button onclick="selectTable('tournaments')">تورنمنت‌ها</button>
 <button onclick="selectTable('winners')">قهرمانان</button>
+ <button onclick="selectTable('elora_comments')">مدیریت کامنت‌ها</button>
 </div>
 
 <div class="panel">
@@ -116,6 +117,7 @@ const names = {
  challenges:"چالش‌ها",
  tournaments:"تورنمنت‌ها",
  winners:"قهرمانان"
+ elora_comments:"مدیریت کامنت‌ها"
 };
 
 let currentTable = "videos";
@@ -163,10 +165,14 @@ async function selectTable(table){
  editingId = null;
 
  document.getElementById("sectionTitle").textContent = names[table];
- document.getElementById("videoField").classList.remove("hidden");
- document.getElementById("dateField").classList.toggle("hidden",table !== "tournaments");
+
+ const isComments = table === "elora_comments";
+
+ document.getElementById("videoField").classList.toggle("hidden", isComments);
+ document.getElementById("dateField").classList.toggle("hidden", isComments || table !== "tournaments");
 
  resetForm();
+
  await loadContent();
 }
 
@@ -188,6 +194,45 @@ function resetForm(){
 async function loadContent(){
  const list = document.getElementById("contentList");
  list.textContent = "در حال دریافت اطلاعات...";
+
+ if(currentTable === "elora_comments"){
+  const {data,error} = await db
+   .from("elora_comments")
+   .select("*");
+
+  if(error){
+   list.textContent = "خطا در دریافت کامنت‌ها: " + error.message;
+   return;
+  }
+
+  list.innerHTML = "";
+
+  if(!data.length){
+   list.textContent = "هنوز کامنتی ثبت نشده است.";
+   return;
+  }
+
+  data.forEach(item=>{
+   const div = document.createElement("div");
+   div.className = "item";
+
+   const author = document.createElement("strong");
+   author.textContent = item.name || "بدون نام";
+
+   const comment = document.createElement("p");
+   comment.textContent = item.comment || "";
+
+   const remove = document.createElement("button");
+   remove.textContent = "حذف کامنت";
+   remove.className = "danger";
+   remove.onclick = ()=>deleteContent(item.id);
+
+   div.append(author,comment,remove);
+   list.appendChild(div);
+  });
+
+  return;
+ }
 
  const {data,error} = await db.from(currentTable)
   .select("*").order("sort_order",{ascending:true});
