@@ -415,7 +415,7 @@ async function loadEloraContent(table, sectionId) {
   const grid = document.createElement("div");
   grid.className = "grid elora-dynamic-grid";
 
-  data.forEach((item, index) => {
+  for (const [index, item] of data.entries()) {
     const card = document.createElement("article");
     card.className = "card";
 
@@ -481,9 +481,9 @@ async function loadEloraContent(table, sectionId) {
       date.textContent = "تاریخ شروع: " + item.start_date;
       card.appendChild(date);
     }
-
+await addEloraInteractions(card, table, item);
     grid.appendChild(card);
-  });
+  }
 
   const heading = section.querySelector("h2");
   if (heading) {
@@ -494,6 +494,184 @@ async function loadEloraContent(table, sectionId) {
 
   const placeholder = section.querySelector(".card.wide");
   if (placeholder) placeholder.remove();
+}
+
+function getEloraVisitorId() {
+  let id = localStorage.getItem("elora_visitor_id");
+
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem("elora_visitor_id", id);
+  }
+
+  return id;
+}
+
+async function addEloraInteractions(card, table, item) {
+  const postId = table + ":" + item.id;
+  const visitorId = getEloraVisitorId();
+
+  const box = document.createElement("div");
+  box.className = "elora-interactions";
+  box.style.cssText =
+    "margin-top:18px;padding-top:14px;border-top:1px solid #80651f";
+
+  const reactions = document.createElement("div");
+  reactions.style.cssText =
+    "display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px";
+
+  const likeButton = document.createElement("button");
+  const heartButton = document.createElement("button");
+
+  [likeButton, heartButton].forEach(button => {
+    button.type = "button";
+    button.style.cssText =
+      "background:#171717;color:#d4af37;border:1px solid #80651f;border-radius:10px;padding:9px 15px;cursor:pointer";
+    reactions.appendChild(button);
+  });
+
+  const commentsTitle = document.createElement("h4");
+  commentsTitle.textContent = "💬 دیدگاه‌ها";
+  commentsTitle.style.color = "#d4af37";
+
+  const commentsList = document.createElement("div");
+
+  const nameInput = document.createElement("input");
+  nameInput.placeholder = "نام شما";
+  nameInput.maxLength = 40;
+  nameInput.style.cssText =
+    "width:100%;padding:10px;margin:8px 0;background:#171717;color:white;border:1px solid #80651f;border-radius:8px";
+
+  const commentInput = document.createElement("textarea");
+  commentInput.placeholder = "دیدگاه خود را بنویسید...";
+  commentInput.maxLength = 1000;
+  commentInput.style.cssText =
+    "width:100%;min-height:80px;padding:10px;background:#171717;color:white;border:1px solid #80651f;border-radius:8px";
+
+  const sendButton = document.createElement("button");
+  sendButton.type = "button";
+  sendButton.textContent = "ارسال دیدگاه";
+  sendButton.style.cssText =
+    "margin-top:8px;padding:10px 18px;background:#d4af37;color:#111;border:0;border-radius:8px;cursor:pointer";
+
+  async function loadReactions() {
+    const { data, error } = await eloraDB
+      .from("elora_reactions")
+      .select("reaction_type")
+      .eq("post_id", postId);
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    const rows = data || [];
+    const likes = rows.filter(x => x.reaction_type === "like").length;
+    const hearts = rows.filter(x => x.reaction_type === "heart").length;
+
+    likeButton.textContent = "👍 " + likes;
+    heartButton.textContent = "❤️ " + hearts;
+  }
+
+  async function loadComments() {
+    const { data, error } = await eloraDB
+      .from("elora_comments")
+      .select("sender_name, comment_text, created_at")
+      .eq("post_id", postId)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    commentsList.replaceChildren();
+
+    (data || []).forEach(comment => {
+      const row = document.createElement("div");
+      row.style.cssText =
+        "padding:10px;margin:8px 0;background:#171717;border-radius:8px";
+
+      const sender = document.createElement("strong");
+      sender.textContent = comment.sender_name + ": ";
+      sender.style.color = "#d4af37";
+
+      const message = document.createElement("span");
+      message.textContent = comment.comment_text;
+
+      row.append(sender, message);
+      commentsList.appendChild(row);
+    });
+  }
+
+  async function addReaction(type) {
+    const { error } = await eloraDB
+      .from("elora_reactions")
+      .insert({
+        post_id: postId,
+        visitor_id: visitorId,
+        reaction_type: type
+      });
+
+    if (error && error.code !== "23505") {
+      console.error(error);
+      alert("ثبت واکنش انجام نشد.");
+    }
+
+    await loadReactions();
+  }
+
+  likeButton.addEventListener("click", () => addReaction("like"));
+  heartButton.addEventListener("click", () => addReaction("heart"));
+
+  sendButton.addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    const message = commentInput.value.trim();
+
+    if (name.length < 2) {
+      alert("لطفاً نام خود را وارد کنید.");
+      return;
+    }
+
+    if (!message) {
+      alert("لطفاً متن دیدگاه را بنویسید.");
+      return;
+    }
+
+    sendButton.disabled = true;
+
+    const { error } = await eloraDB
+      .from("elora_comments")
+      .insert({
+        post_id: postId,
+        sender_name: name,
+        comment_text: message
+      });
+
+    sendButton.disabled = false;
+
+    if (error) {
+      console.error(error);
+      alert("ارسال دیدگاه انجام نشد.");
+      return;
+    }
+
+    commentInput.value = "";
+    await loadComments();
+  });
+
+  box.append(
+    reactions,
+    commentsTitle,
+    commentsList,
+    nameInput,
+    commentInput,
+    sendButton
+  );
+
+  card.appendChild(box);
+
+  await Promise.all([loadReactions(), loadComments()]);
 }
 
 async function loadEloraSite() {
