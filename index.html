@@ -453,11 +453,27 @@ async function loadEloraContent(table, sectionId) {
     card.appendChild(title);
 
     if (item.description) {
-      const description = document.createElement("p");
-      description.textContent = item.description;
-      description.style.cssText = "white-space:pre-wrap;line-height:2";
-      card.appendChild(description);
+  const description = document.createElement("p");
+  description.style.cssText = "white-space:pre-wrap;line-height:2";
+
+  const parts = item.description.split(/(https?:\/\/[^\s]+)/g);
+
+  parts.forEach(part => {
+    if (/^https?:\/\//i.test(part)) {
+      const link = document.createElement("a");
+      link.href = part;
+      link.textContent = part;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.style.cssText = "color:#d4af37;text-decoration:underline";
+      description.appendChild(link);
+    } else {
+      description.appendChild(document.createTextNode(part));
     }
+  });
+
+  card.appendChild(description);
+}
 
     if (table === "tournaments" && item.start_date) {
       const date = document.createElement("p");
