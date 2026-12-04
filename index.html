@@ -726,6 +726,40 @@ function goToEloraCard(id) {
 document.addEventListener("DOMContentLoaded", function() {
   showEloraSection("section-menu");
 });
+    const resetBox = document.getElementById("reset-password-box");
+
+eloraDB.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    resetBox.style.display = "block";
+  }
+});
+
+async function updateEloraPassword() {
+  const password = document.getElementById("new-password").value;
+  const confirm = document.getElementById("confirm-password").value;
+  const message = document.getElementById("reset-message");
+
+  if (password.length < 8) {
+    message.textContent = "رمز عبور باید حداقل ۸ کاراکتر باشد.";
+    return;
+  }
+
+  if (password !== confirm) {
+    message.textContent = "دو رمز عبور یکسان نیستند.";
+    return;
+  }
+
+  const { error } = await eloraDB.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "خطا: " + error.message;
+    return;
+  }
+
+  message.textContent = "رمز عبور با موفقیت تغییر کرد.";
+}
 </script>
   <div id="reset-password-box" style="display:none;max-width:400px;margin:40px auto;padding:25px;background:#171717;color:white;border:1px solid #d4af37;border-radius:15px;text-align:center;direction:rtl">
   <h2 style="color:#d4af37">تغییر رمز عبور ELORA</h2>
