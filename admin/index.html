@@ -300,8 +300,8 @@ async function saveContent(){
  const file = document.getElementById("imageFile").files[0];
 
  if(file){
-  if(file.size > 50 * 1024 * 1024){
-   message.textContent = "حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.";
+  if(file.size > 100 * 1024 * 1024){
+   message.textContent = "حجم فایل نباید بیشتر از 100 مگابایت باشد.";
    return;
   }
 
