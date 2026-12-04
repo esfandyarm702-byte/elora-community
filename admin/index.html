@@ -262,9 +262,10 @@ console.log("جدول:", currentTable);
 console.log("داده‌ها:", data);
 console.log("خطا:", error);
  if(error){
+  alert("خطای دریافت تورنمنت‌ها: " + error.message);
   list.textContent = "خطا در دریافت محتوا: " + error.message;
   return;
- }
+}
 
  list.innerHTML = "";
  console.log("تورنمنت‌ها:", data);
