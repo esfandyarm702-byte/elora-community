@@ -116,15 +116,15 @@ const db = supabase.createClient(
 );
 
 const names = {
- videos:"ویدیوها",
- challenges:"چالش‌ها",
- tournaments:"تورنمنت‌ها",
- winners:"قهرمانان",
- elora_comments:"مدیریت کامنت‌ها"
- comments_videos:"کامنت‌های ویدیوها",
-comments_challenges:"کامنت‌های چالش‌ها",
-comments_tournaments:"کامنت‌های تورنمنت‌ها",
-comments_winners:"کامنت‌های قهرمانان"
+  videos: "ویدیوها",
+  challenges: "چالش‌ها",
+  tournaments: "تورنمنت‌ها",
+  winners: "قهرمانان",
+  elora_comments: "مدیریت کامنت‌ها",
+  comments_videos: "کامنت‌های ویدیوها",
+  comments_challenges: "کامنت‌های چالش‌ها",
+  comments_tournaments: "کامنت‌های تورنمنت‌ها",
+  comments_winners: "کامنت‌های قهرمانان"
 };
 
 let currentTable = "videos";
@@ -173,7 +173,7 @@ async function selectTable(table){
 
  document.getElementById("sectionTitle").textContent = names[table];
 
- const isComments = table === "elora_comments";
+ const isComments = table.startsWith("comments_") || table === "elora_comments";
 document.getElementById("contentForm").classList.toggle("hidden", isComments);
  document.getElementById("videoField").classList.toggle("hidden", isComments);
  document.getElementById("dateField").classList.toggle("hidden", isComments || table !== "tournaments");
