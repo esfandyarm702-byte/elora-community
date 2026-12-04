@@ -727,5 +727,12 @@ document.addEventListener("DOMContentLoaded", function() {
   showEloraSection("section-menu");
 });
 </script>
+  <div id="reset-password-box" style="display:none;max-width:400px;margin:40px auto;padding:25px;background:#171717;color:white;border:1px solid #d4af37;border-radius:15px;text-align:center;direction:rtl">
+  <h2 style="color:#d4af37">تغییر رمز عبور ELORA</h2>
+  <input id="new-password" type="password" placeholder="رمز عبور جدید" style="width:100%;padding:12px;margin:10px 0">
+  <input id="confirm-password" type="password" placeholder="تکرار رمز عبور" style="width:100%;padding:12px;margin:10px 0">
+  <button onclick="updateEloraPassword()" style="padding:12px 25px;background:#d4af37;border:0;border-radius:8px">ثبت رمز جدید</button>
+  <p id="reset-message"></p>
+</div>
 </body>
 </html>
