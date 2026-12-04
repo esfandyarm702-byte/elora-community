@@ -271,14 +271,14 @@ message.textContent = "باکت‌های قابل مشاهده: " +
   buckets.map(bucket => bucket.name).join(", ");
 return;
   const {error:uploadError} = await db.storage
-   .from("elora-media").upload(path,file);
+   .from("elora_media").upload(path,file);
 
   if(uploadError){
    message.textContent = "خطای آپلود: " + JSON.stringify(uploadError);
    return;
   }
 
-  const publicUrl = db.storage.from("elora-media").getPublicUrl(path).data.publicUrl;
+  const publicUrl = db.storage.from("elora_media").getPublicUrl(path).data.publicUrl;
 
   if(allowedVideos.includes(file.type)){
    video = publicUrl;
