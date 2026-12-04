@@ -251,12 +251,17 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 <header>
 <div class="logo"><span class="logo-moon">☾</span> <span class="logo-text">ELORA</span></div>
 <nav>
-<a href="#home" onclick="showEloraSection('section-menu'); return false;">خانه</a>
-<a href="#videos" onclick="showEloraSection('videos'); return false;">ویدیوها</a>
-<a href="#challenges" onclick="showEloraSection('challenges'); return false;">چالش‌ها</a>
-<a href="#tournaments" onclick="showEloraSection('tournaments'); return false;">تورنمنت‌ها</a>
-<a href="#winners" onclick="showEloraSection('winners'); return false;">قهرمانان</a>
-  <a href="#elora-telegram" onclick="document.getElementById('elora-telegram').scrollIntoView({behavior:'smooth'}); return false;">تلگرام</a>
+  <a href="#home" onclick="showEloraSection('section-menu'); return false;">خانه</a>
+
+  <a href="#card-videos" onclick="goToEloraCard('card-videos'); return false;">ویدیوها</a>
+
+  <a href="#card-challenges" onclick="goToEloraCard('card-challenges'); return false;">چالش‌ها</a>
+
+  <a href="#card-tournaments" onclick="goToEloraCard('card-tournaments'); return false;">تورنمنت‌ها</a>
+
+  <a href="#card-winners" onclick="goToEloraCard('card-winners'); return false;">قهرمانان</a>
+
+  <a href="#elora-telegram" onclick="goToEloraCard('elora-telegram'); return false;">تلگرام</a>
 </nav>
 </header>
 <main>
