@@ -796,7 +796,10 @@ async function loadMemberMusicVideos() {
     alert("لطفاً یک فایل ویدیویی انتخاب کنید.");
     return;
   }
-
+if (file.size > 30 * 1024 * 1024) {
+  alert("حداکثر حجم مجاز ویدیو ۳۰ مگابایت است.");
+  return;
+}
   let videoMime = file.type;
 
 if (!videoMime) {
