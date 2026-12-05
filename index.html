@@ -795,5 +795,103 @@ async function updateEloraPassword() {
   <button onclick="updateEloraPassword()" style="padding:12px 25px;background:#d4af37;border:0;border-radius:8px">ثبت رمز جدید</button>
   <p id="reset-message"></p>
 </div>
+  
+<style>
+#elora-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: radial-gradient(circle, #242016 0%, #090909 65%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  color: #fff;
+  font-family: inherit;
+}
+
+#elora-welcome h1 {
+  color: #d4af37;
+  font-size: 48px;
+  letter-spacing: 5px;
+  margin-bottom: 12px;
+  text-shadow: 0 0 25px #b58a3866;
+}
+
+#elora-welcome p {
+  color: #d8c99e;
+  margin-bottom: 35px;
+  font-size: 17px;
+}
+
+#elora-enter {
+  border: 1px solid #e4c46a;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0d47b, #a77b24);
+  color: #17120a;
+  padding: 15px 38px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 0 25px #d4af3744;
+}
+
+#elora-enter:disabled {
+  opacity: .7;
+}
+</style>
+
+<div id="elora-welcome">
+  <h1>ELORA</h1>
+  <p>به دنیای ELORA خوش آمدید</p>
+  <button id="elora-enter">برای ورود کلیک کنید</button>
+</div>
+
+<script>
+(function () {
+  const overlay = document.getElementById("elora-welcome");
+  const button = document.getElementById("elora-enter");
+
+  if (!overlay || !button) return;
+
+  let entered = false;
+
+  function enterSite() {
+    if (entered) return;
+    entered = true;
+    overlay.remove();
+  }
+
+  button.addEventListener("click", function () {
+    button.disabled = true;
+
+    if (!("speechSynthesis" in window) ||
+        !("SpeechSynthesisUtterance" in window)) {
+      enterSite();
+      return;
+    }
+
+    const voice = new SpeechSynthesisUtterance(
+      "خوش اومدی به الورا"
+    );
+
+    voice.lang = "fa-IR";
+    voice.rate = 0.9;
+    voice.pitch = 1;
+
+    voice.onend = enterSite;
+    voice.onerror = enterSite;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(voice);
+
+    setTimeout(enterSite, 10000);
+  });
+})();
+</script>
+
 </body>
 </html>
