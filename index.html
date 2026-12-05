@@ -813,7 +813,7 @@ async function loadMemberMusicVideos() {
       .from("elora_music_videos")
       .upload(filePath, file);
 
-    if (uploadError) throw uploadError;
+    if (uploadError) throw new Error("خطای آپلود فایل: " + uploadError.message);
 
     const { data } = eloraDB.storage
       .from("elora_music_videos")
