@@ -1033,20 +1033,20 @@ loadEloraSite();
   <script>
 function showEloraSection(sectionId) {
   const sections = [
-  "section-menu",
-  "videos",
-  "challenges",
-  "tournaments",
-  "winners",
-  "birthday_posts",
-"member_music_videos"
+    "section-menu",
+    "videos",
+    "challenges",
+    "tournaments",
+    "winners",
+    "birthday_posts",
+    "member_music_videos",
     "member_scene_videos"
-];
+  ];
 
-const home = document.getElementById("home");
-if (home) {
-  home.style.display = sectionId === "section-menu" ? "grid" : "none";
-}
+  const home = document.getElementById("home");
+  if (home) {
+    home.style.display = sectionId === "section-menu" ? "grid" : "none";
+  }
 
   sections.forEach(id => {
     const section = document.getElementById(id);
