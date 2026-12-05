@@ -192,9 +192,10 @@ async function selectTable(table){
  document.getElementById("sectionTitle").textContent = names[table];
 
  const isComments = table.startsWith("comments_") || table === "elora_comments";
-document.getElementById("contentForm").classList.toggle("hidden", isComments);
- document.getElementById("videoField").classList.toggle("hidden", isComments);
- document.getElementById("dateField").classList.toggle("hidden", isComments || table !== "tournaments");
+ const isMusicVideos = table === "member_music_videos";
+document.getElementById("contentForm").classList.toggle("hidden", isComments || isMusicVideos);
+document.getElementById("videoField").classList.toggle("hidden", isComments || isMusicVideos);
+document.getElementById("dateField").classList.toggle("hidden", isComments || isMusicVideos || table !== "tournaments");
 
  resetForm();
 
