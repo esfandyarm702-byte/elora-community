@@ -827,7 +827,7 @@ async function loadMemberMusicVideos() {
         published: false
       });
 
-    if (saveError) throw saveError;
+    if (saveError) throw new Error("خطای ثبت اطلاعات در جدول: " + saveError.message);
 
     status.textContent = "ویدیو ارسال شد؛ منتظر تأیید مدیر باشید.";
     document.getElementById("musicPlatoId").value = "";
