@@ -50,6 +50,7 @@ label{display:block;color:#e5d5aa}
  <button onclick="selectTable('winners')">قهرمانان</button>
 <button onclick="selectTable('birthday_posts')">پست تولد🎂</button>
  <button onclick="selectTable('member_music_videos')">🎬 موزیک ویدیوهای اعضا</button>
+ ‌<button onclick="selectTable('member_scene_videos')">🎥 صحنه‌های جذاب اعضا</button>
 <button onclick="selectTable('comments_videos')">کامنت‌های ویدیوها</button>
  <button onclick="selectTable('comments_videos')">کامنت‌های ویدیوها</button>
 <button onclick="selectTable('comments_challenges')">کامنت‌های چالش‌ها</button>
@@ -138,6 +139,7 @@ const names = {
   winners: "قهرمانان",
  birthday_posts: "پست تولد🎂",
  member_music_videos: "🎬 موزیک ویدیوهای اعضا",
+ member_scene_videos: "🎥 صحنه‌های جذاب اعضا",
   elora_comments: "مدیریت کامنت‌ها",
   comments_videos: "کامنت‌های ویدیوها",
   comments_challenges: "کامنت‌های چالش‌ها",
@@ -264,9 +266,14 @@ console.log("ساخت دکمه حذف برای:", currentTable, item.id);
 
   return;
  }
-if (currentTable === "member_music_videos") {
+if (
+  currentTable === "member_music_videos" ||
+  currentTable === "member_scene_videos"
+) {
+  const videoTable = currentTable;
+
   const { data, error } = await db
-    .from("member_music_videos")
+    .from(videoTable)
     .select("*")
     .order("created_at", { ascending: false });
 
@@ -293,19 +300,23 @@ if (currentTable === "member_music_videos") {
     video.src = item.video_url;
     video.controls = true;
     video.playsInline = true;
-    video.style.cssText = "width:100%;max-width:400px;display:block;margin:12px 0";
+    video.style.cssText =
+      "width:100%;max-width:400px;display:block;margin:12px 0";
 
     const status = document.createElement("p");
-    status.textContent = item.published ? "منتشر شده" : "در انتظار تأیید";
+    status.textContent = item.published
+      ? "منتشر شده"
+      : "در انتظار تأیید";
 
     div.append(plato, video, status);
 
     if (!item.published) {
       const approve = document.createElement("button");
       approve.textContent = "تأیید و انتشار";
+
       approve.onclick = async () => {
         const { error } = await db
-          .from("member_music_videos")
+          .from(videoTable)
           .update({ published: true })
           .eq("id", item.id);
 
