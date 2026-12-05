@@ -488,7 +488,31 @@ async function deleteContent(id){
  const targetTable = currentTable.startsWith("comments_")
   ? "elora_comments"
   : currentTable;
+if (currentTable === "member_music_videos") {
+  const { data: video, error: findError } = await db
+    .from("member_music_videos")
+    .select("video_url")
+    .eq("id", id)
+    .single();
 
+  if (findError) {
+    alert("خطا در پیدا کردن ویدیو: " + findError.message);
+    return;
+  }
+
+  const filePath = video.video_url.split("/elora_music_videos/")[1];
+
+  if (filePath) {
+    const { error: storageError } = await db.storage
+      .from("elora_music_videos")
+      .remove([filePath]);
+
+    if (storageError) {
+      alert("فایل ویدیو حذف نشد: " + storageError.message);
+      return;
+    }
+  }
+}
  const {error} = await db
   .from(targetTable)
   .delete()
