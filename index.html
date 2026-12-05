@@ -447,7 +447,7 @@ function copyEloraTelegram() {
     </button>
     
 <p id="sceneUploadStatus"></p>
-    <p id="sceneUploadStatus"></p>
+    
 
   </div>
 
@@ -944,87 +944,84 @@ const { error: uploadError } = await eloraDB.storage
 
   section.appendChild(grid);
 }
-  document.getElementById("sceneUploadButton")
-  .addEventListener("click", async function () {
+  document.getElementById("sceneUploadButton").addEventListener("click", async function () {
+  const platoId = document.getElementById("scenePlatoId").value.trim();
+  const fileInput = document.getElementById("sceneVideoFile");
+  const status = document.getElementById("sceneUploadStatus");
+  const button = this;
+  const file = fileInput.files[0];
 
-    const platoId =
-      document.getElementById("scenePlatoId").value.trim();
-
-    const fileInput =
-      document.getElementById("sceneVideoFile");
-
-    const status =
-      document.getElementById("sceneUploadStatus");
-
-    const button = this;
-    const file = fileInput.files[0];
-
-    if (!platoId) {
-      alert("لطفاً PLATO ID خود را وارد کنید.");
-      return;
-    }
-
-    if (!file) {
-      alert("لطفاً یک ویدیو انتخاب کنید.");
-      return;
-    }
-
-    if (file.size > 30 * 1024 * 1024) {
-      alert("حداکثر حجم ویدیو ۳۰ مگابایت است.");
-      return;
-    }
-
-    if (!["video/mp4", "video/webm"].includes(file.type)) {
-      alert("فقط فایل MP4 و WebM مجاز است.");
-      return;
-    }
-
-    button.disabled = true;
-    status.textContent = "در حال ارسال ویدیو...";
-
-    try {
-      const form = new FormData();
-
-      form.append("file", file);
-      form.append("plato_id", platoId);
-      form.append("category", "scene");
-
-     const response = await fetch(
-  "https://elora-upload.esfandyar223.workers.dev/upload",
-  {
-    method: "POST",
-    body: form
+  if (!platoId) {
+    alert("لطفاً PLATO ID خود را وارد کنید.");
+    return;
   }
-);
 
-      const result = await response.json();
+  if (!file) {
+    alert("لطفاً یک ویدیو انتخاب کنید.");
+    return;
+  }
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "آپلود ناموفق بود.");
+  if (file.size > 30 * 1024 * 1024) {
+    alert("حداکثر حجم ویدیو ۳۰ مگابایت است.");
+    return;
+  }
+
+  const videoType = file.type || (
+    file.name.toLowerCase().endsWith(".mp4")
+      ? "video/mp4"
+      : file.name.toLowerCase().endsWith(".webm")
+        ? "video/webm"
+        : ""
+  );
+
+  if (!["video/mp4", "video/webm"].includes(videoType)) {
+    alert("فقط فایل MP4 و WebM مجاز است.");
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "در حال ارسال ویدیو...";
+
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("plato_id", platoId);
+    form.append("category", "scene");
+
+    const response = await fetch(
+      "https://elora-upload.esfandyar223.workers.dev/upload"
+      {
+        method: "POST",
+        body: form
       }
+    );
 
-      status.textContent =
-        "ویدیو ارسال شد؛ منتظر تأیید مدیر باشید.";
+    const result = await response.json();
 
-      document.getElementById("scenePlatoId").value = "";
-      fileInput.value = "";
-
-    } catch (error) {
-      console.error(error);
-      status.textContent = "خطا: " + error.message;
-
-    } finally {
-      button.disabled = false;
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "آپلود ناموفق بود.");
     }
-  });
+
+    status.textContent = "ویدیو ارسال شد؛ منتظر تأیید مدیر باشید.";
+    document.getElementById("scenePlatoId").value = "";
+    fileInput.value = "";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "خطا: " + error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
 async function loadEloraSite() {
   await Promise.all([
     loadEloraContent("videos", "videos"),
     loadEloraContent("challenges", "challenges"),
     loadEloraContent("tournaments", "tournaments"),
     loadEloraContent("winners", "winners"),
-loadEloraContent("birthday_posts", "birthday_posts"),
-loadMemberMusicVideos()
+    loadEloraContent("birthday_posts", "birthday_posts"),
+    loadMemberMusicVideos(),
     loadMemberSceneVideos()
   ]);
 }
