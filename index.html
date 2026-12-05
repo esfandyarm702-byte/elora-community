@@ -445,7 +445,8 @@ function copyEloraTelegram() {
     <button type="button" id="sceneUploadButton">
       ارسال ویدیو
     </button>
-
+    
+<p id="sceneUploadStatus"></p>
     <p id="sceneUploadStatus"></p>
 
   </div>
@@ -988,13 +989,13 @@ const { error: uploadError } = await eloraDB.storage
       form.append("plato_id", platoId);
       form.append("category", "scene");
 
-      const response = await fetch(
-        "https://elora-upload.esfandyar223.workers.dev/upload",
-        {
-          method: "POST",
-          body: form
-        }
-      );
+     const response = await fetch(
+  "https://elora-upload.esfandyar223.workers.dev/upload",
+  {
+    method: "POST",
+    body: form
+  }
+);
 
       const result = await response.json();
 
