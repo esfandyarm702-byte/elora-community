@@ -262,6 +262,8 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
 
   <a href="#card-winners" onclick="goToEloraCard('card-winners'); return false;">قهرمانان</a>
 
+  <a href="#card-birthday_posts" onclick="goToEloraCard('card-birthday_posts'); return false;">پست تولد🎂</a>
+
   <a href="#elora-telegram" onclick="goToEloraCard('elora-telegram'); return false;">تلگرام</a>
 </nav>
 </header>
@@ -330,6 +332,7 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
     <a id="card-challenges" class="card wide" href="#challenges" onclick="showEloraSection('challenges'); return false;">⚡ اطلاع رسانی چالش‌ها</a>
     <a id="card-tournaments" class="card wide" href="#tournaments" onclick="showEloraSection('tournaments'); return false;">🏆 اطلاع رسانی تورنمنت‌ها</a>
     <a id="card-winners" class="card wide" href="#winners" onclick="showEloraSection('winners'); return false;">👑 قهرمانان تور و چالش ها</a>
+    <a id="card-birthday_posts" class="card wide" href="#birthday_posts" onclick="showEloraSection('birthday_posts'); return false;">🎂 پست تولد</a>
   </div>
 
 </section>
@@ -370,6 +373,10 @@ function copyEloraTelegram() {
   <h2>👑 قهرمانان</h2>
   
 </section>
+ <section id="birthday_posts" style="display:none">
+  <button type="button" onclick="showEloraSection('section-menu')">← بازگشت</button>
+  <h2>🎂 پست تولد</h2>
+</section> 
 </main>
 <footer>☾ ELORA | قلمرو افتخار و رقابت<br>© ELORA Community</footer>
   <script>
@@ -516,7 +523,7 @@ await addEloraInteractions(card, table, item);
 
   const placeholder = section.querySelector(".card.wide");
   if (placeholder) placeholder.remove();
-}
+
 
 function getEloraVisitorId() {
   let id = localStorage.getItem("elora_visitor_id");
@@ -703,6 +710,7 @@ async function loadEloraSite() {
     loadEloraContent("challenges", "challenges"),
     loadEloraContent("tournaments", "tournaments"),
     loadEloraContent("winners", "winners")
+    loadEloraContent("birthday_posts", "birthday_posts")
   ]);
 }
 
@@ -715,7 +723,8 @@ function showEloraSection(sectionId) {
   "videos",
   "challenges",
   "tournaments",
-  "winners"
+  "winners",
+  "birthday_posts"
 ];
 
 const home = document.getElementById("home");
