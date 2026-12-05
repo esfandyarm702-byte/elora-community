@@ -49,6 +49,7 @@ label{display:block;color:#e5d5aa}
 <button onclick="selectTable('winners')">قهرمانان</button>
  <button onclick="selectTable('winners')">قهرمانان</button>
 <button onclick="selectTable('birthday_posts')">پست تولد🎂</button>
+ <button onclick="selectTable('member_music_videos')">🎬 موزیک ویدیوهای اعضا</button>
 <button onclick="selectTable('comments_videos')">کامنت‌های ویدیوها</button>
  <button onclick="selectTable('comments_videos')">کامنت‌های ویدیوها</button>
 <button onclick="selectTable('comments_challenges')">کامنت‌های چالش‌ها</button>
@@ -136,6 +137,7 @@ const names = {
   tournaments: "تورنمنت‌ها",
   winners: "قهرمانان",
  birthday_posts: "پست تولد🎂",
+ member_music_videos: "🎬 موزیک ویدیوهای اعضا",
   elora_comments: "مدیریت کامنت‌ها",
   comments_videos: "کامنت‌های ویدیوها",
   comments_challenges: "کامنت‌های چالش‌ها",
@@ -261,7 +263,73 @@ console.log("ساخت دکمه حذف برای:", currentTable, item.id);
 
   return;
  }
+if (currentTable === "member_music_videos") {
+  const { data, error } = await db
+    .from("member_music_videos")
+    .select("*")
+    .order("created_at", { ascending: false });
 
+  if (error) {
+    list.textContent = "خطا: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!data || !data.length) {
+    list.textContent = "هنوز ویدیویی ارسال نشده است.";
+    return;
+  }
+
+  data.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const plato = document.createElement("strong");
+    plato.textContent = "PLATO ID: " + item.plato_id;
+
+    const video = document.createElement("video");
+    video.src = item.video_url;
+    video.controls = true;
+    video.playsInline = true;
+    video.style.cssText = "width:100%;max-width:400px;display:block;margin:12px 0";
+
+    const status = document.createElement("p");
+    status.textContent = item.published ? "منتشر شده" : "در انتظار تأیید";
+
+    div.append(plato, video, status);
+
+    if (!item.published) {
+      const approve = document.createElement("button");
+      approve.textContent = "تأیید و انتشار";
+      approve.onclick = async () => {
+        const { error } = await db
+          .from("member_music_videos")
+          .update({ published: true })
+          .eq("id", item.id);
+
+        if (error) {
+          alert("خطا در انتشار: " + error.message);
+          return;
+        }
+
+        await loadContent();
+      };
+
+      div.appendChild(approve);
+    }
+
+    const remove = document.createElement("button");
+    remove.textContent = "حذف ویدیو";
+    remove.className = "danger";
+    remove.onclick = () => deleteContent(item.id);
+
+    div.appendChild(remove);
+    list.appendChild(div);
+  });
+
+  return;
+}
  const {data,error} = await db.from(currentTable)
   .select("*").order("sort_order",{ascending:true});
 console.log("جدول:", currentTable);
