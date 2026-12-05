@@ -868,27 +868,14 @@ async function updateEloraPassword() {
   button.addEventListener("click", function () {
     button.disabled = true;
 
-    if (!("speechSynthesis" in window) ||
-        !("SpeechSynthesisUtterance" in window)) {
-      enterSite();
-      return;
-    }
-
-    const voice = new SpeechSynthesisUtterance(
-      "خوش اومدی به الورا"
+    const audio = new Audio(
+      "https://raw.githubusercontent.com/esfandyarm702-byte/elora-community/main/c1fb98bd-60db-46d9-80e8-ac5adfae0d8b.mp3"
     );
 
-    voice.lang = "fa-IR";
-    voice.rate = 0.9;
-    voice.pitch = 1;
+    audio.addEventListener("ended", enterSite, { once: true });
+    audio.addEventListener("error", enterSite, { once: true });
 
-    voice.onend = enterSite;
-    voice.onerror = enterSite;
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(voice);
-
-    setTimeout(enterSite, 10000);
+    audio.play().catch(enterSite);
   });
 })();
 </script>
