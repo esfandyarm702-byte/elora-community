@@ -328,7 +328,11 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
   <h2>قلمرو ELORA</h2>
 
   <div class="grid">
-    <a id="card-videos" class="card wide" href="#videos" onclick="showEloraSection('videos'); return false;">🎬 صحنه های جذاب</a>
+    <a id="card-videos" class="card wide"
+   href="#member_scene_videos"
+   onclick="showEloraSection('member_scene_videos'); return false;">
+   🎬 صحنه های جذاب
+</a>
     <a id="card-challenges" class="card wide" href="#challenges" onclick="showEloraSection('challenges'); return false;">⚡ اطلاع رسانی چالش‌ها</a>
     <a id="card-tournaments" class="card wide" href="#tournaments" onclick="showEloraSection('tournaments'); return false;">🏆 اطلاع رسانی تورنمنت‌ها</a>
     <a id="card-winners" class="card wide" href="#winners" onclick="showEloraSection('winners'); return false;">👑 قهرمانان تور و چالش ها</a>
@@ -409,6 +413,43 @@ function copyEloraTelegram() {
 
     <p id="musicUploadStatus"></p>
   </div>
+</section>
+  <section id="member_scene_videos" style="display:none">
+
+  <button type="button"
+    onclick="showEloraSection('section-menu')">
+    ← بازگشت
+  </button>
+
+  <h2>🎬 صحنه‌های جذاب</h2>
+
+  <div class="card" style="margin:20px 0;padding:20px">
+
+    <h3>ارسال صحنه جذاب</h3>
+
+    <input
+      id="scenePlatoId"
+      type="text"
+      placeholder="PLATO ID خود را وارد کنید"
+      maxlength="40"
+      required
+    >
+
+    <input
+      id="sceneVideoFile"
+      type="file"
+      accept="video/mp4,video/webm"
+      required
+    >
+
+    <button type="button" id="sceneUploadButton">
+      ارسال ویدیو
+    </button>
+
+    <p id="sceneUploadStatus"></p>
+
+  </div>
+
 </section>
 </main>
 <footer>☾ ELORA | قلمرو افتخار و رقابت<br>© ELORA Community</footer>
@@ -857,6 +898,124 @@ const { error: uploadError } = await eloraDB.storage
     button.disabled = false;
   }
 });
+  async function loadMemberSceneVideos() {
+  const section = document.getElementById("member_scene_videos");
+  if (!section) return;
+
+  const { data, error } = await eloraDB
+    .from("member_scene_videos")
+    .select("id, plato_id, video_url, created_at")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Scene videos error:", error);
+    return;
+  }
+
+  const oldGrid = section.querySelector(".scene-videos-grid");
+  if (oldGrid) oldGrid.remove();
+
+  const grid = document.createElement("div");
+  grid.className = "scene-videos-grid grid";
+
+  (data || []).forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.cssText = "margin:18px 0;padding:16px";
+
+    const video = document.createElement("video");
+    video.src = item.video_url;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.style.cssText =
+      "width:100%;border-radius:12px;background:#000";
+
+    const plato = document.createElement("p");
+    plato.textContent = "🎮 PLATO ID: " + item.plato_id;
+    plato.style.cssText =
+      "color:#d4af37;font-weight:bold;margin-top:12px";
+
+    card.append(video, plato);
+    grid.appendChild(card);
+  });
+
+  section.appendChild(grid);
+}
+  document.getElementById("sceneUploadButton")
+  .addEventListener("click", async function () {
+
+    const platoId =
+      document.getElementById("scenePlatoId").value.trim();
+
+    const fileInput =
+      document.getElementById("sceneVideoFile");
+
+    const status =
+      document.getElementById("sceneUploadStatus");
+
+    const button = this;
+    const file = fileInput.files[0];
+
+    if (!platoId) {
+      alert("لطفاً PLATO ID خود را وارد کنید.");
+      return;
+    }
+
+    if (!file) {
+      alert("لطفاً یک ویدیو انتخاب کنید.");
+      return;
+    }
+
+    if (file.size > 30 * 1024 * 1024) {
+      alert("حداکثر حجم ویدیو ۳۰ مگابایت است.");
+      return;
+    }
+
+    if (!["video/mp4", "video/webm"].includes(file.type)) {
+      alert("فقط فایل MP4 و WebM مجاز است.");
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "در حال ارسال ویدیو...";
+
+    try {
+      const form = new FormData();
+
+      form.append("file", file);
+      form.append("plato_id", platoId);
+      form.append("category", "scene");
+
+      const response = await fetch(
+        "https://elora-upload.esfandyar223.workers.dev/upload",
+        {
+          method: "POST",
+          body: form
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "آپلود ناموفق بود.");
+      }
+
+      status.textContent =
+        "ویدیو ارسال شد؛ منتظر تأیید مدیر باشید.";
+
+      document.getElementById("scenePlatoId").value = "";
+      fileInput.value = "";
+
+    } catch (error) {
+      console.error(error);
+      status.textContent = "خطا: " + error.message;
+
+    } finally {
+      button.disabled = false;
+    }
+  });
 async function loadEloraSite() {
   await Promise.all([
     loadEloraContent("videos", "videos"),
@@ -865,6 +1024,7 @@ async function loadEloraSite() {
     loadEloraContent("winners", "winners"),
 loadEloraContent("birthday_posts", "birthday_posts"),
 loadMemberMusicVideos()
+    loadMemberSceneVideos()
   ]);
 }
 
@@ -880,6 +1040,7 @@ function showEloraSection(sectionId) {
   "winners",
   "birthday_posts",
 "member_music_videos"
+    "member_scene_videos"
 ];
 
 const home = document.getElementById("home");
