@@ -989,7 +989,7 @@ const { error: uploadError } = await eloraDB.storage
     form.append("category", "scene");
 
     const response = await fetch(
-      "https://elora-upload.esfandyar223.workers.dev/upload"
+      "https://elora-upload.esfandyar223.workers.dev/upload",
       {
         method: "POST",
         body: form
