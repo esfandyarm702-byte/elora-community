@@ -797,21 +797,35 @@ async function loadMemberMusicVideos() {
     return;
   }
 
-  if (!["video/mp4", "video/webm"].includes(file.type)) {
-    alert("فقط ویدیوهای MP4 و WebM مجاز هستند.");
-    return;
+  let videoMime = file.type;
+
+if (!videoMime) {
+  const name = file.name.toLowerCase();
+
+  if (name.endsWith(".mp4")) {
+    videoMime = "video/mp4";
+  } else if (name.endsWith(".webm")) {
+    videoMime = "video/webm";
   }
+}
+
+if (!["video/mp4", "video/webm"].includes(videoMime)) {
+  alert("فقط فایل‌های MP4 و WebM مجاز هستند.");
+  return;
+}
 
   button.disabled = true;
   status.textContent = "در حال آپلود ویدیو...";
 
   try {
     const filePath = crypto.randomUUID() + "." +
-      (file.type === "video/mp4" ? "mp4" : "webm");
+  (videoMime === "video/mp4" ? "mp4" : "webm");
 
-    const { error: uploadError } = await eloraDB.storage
-      .from("elora_music_videos")
-      .upload(filePath, file);
+const { error: uploadError } = await eloraDB.storage
+  .from("elora_music_videos")
+  .upload(filePath, file, {
+    contentType: videoMime
+  });
 
     if (uploadError) throw new Error("خطای آپلود فایل: " + uploadError.message);
 
