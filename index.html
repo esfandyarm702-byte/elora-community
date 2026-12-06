@@ -345,6 +345,11 @@ footer{text-align:center;padding:35px 15px;border-top:1px solid #49305c;color:#b
    onclick="showEloraSection('member_scene_videos'); return false;">
    🎬 صحنه های جذاب بازی
 </a>
+    <a id="card-funny-photos" class="card wide"
+   href="#member_funny_photos"
+   onclick="showEloraSection('member_funny_photos'); return false;">
+   📸 سوتی‌های اعضا
+</a>
     <a id="card-challenges" class="card wide" href="#challenges" onclick="showEloraSection('challenges'); return false;">⚡ اطلاع رسانی چالش‌ها</a>
     <a id="card-tournaments" class="card wide" href="#tournaments" onclick="showEloraSection('tournaments'); return false;">🏆 اطلاع رسانی تورنمنت‌ها</a>
     <a id="card-winners" class="card wide" href="#winners" onclick="showEloraSection('winners'); return false;">👑 قهرمانان تور و چالش ها</a>
@@ -460,6 +465,43 @@ function copyEloraTelegram() {
     
 <p id="sceneUploadStatus"></p>
     
+
+  </div>
+
+</section>
+  <section id="member_funny_photos" style="display:none">
+
+  <button type="button"
+    onclick="showEloraSection('section-menu')">
+    ← بازگشت
+  </button>
+
+  <h2>📸 سوتی‌ها</h2>
+
+  <div class="card" style="margin:20px 0;padding:20px">
+
+    <h3>ارسال عکس سوتی</h3>
+
+    <input
+      id="funnyPlatoId"
+      type="text"
+      placeholder="PLATO ID خود را وارد کنید"
+      maxlength="40"
+      required
+    >
+
+    <input
+      id="funnyPhotoFile"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      required
+    >
+
+    <button type="button" id="funnyUploadButton">
+      ارسال عکس
+    </button>
+
+    <p id="funnyUploadStatus"></p>
 
   </div>
 
@@ -1046,6 +1088,118 @@ grid.appendChild(card);
     button.disabled = false;
   }
 });
+  document.getElementById("funnyUploadButton").addEventListener("click", async function () {
+  const platoId = document.getElementById("funnyPlatoId").value.trim();
+  const fileInput = document.getElementById("funnyPhotoFile");
+  const status = document.getElementById("funnyUploadStatus");
+  const button = this;
+  const file = fileInput.files[0];
+
+  if (!platoId) {
+    alert("لطفاً PLATO ID خود را وارد کنید.");
+    return;
+  }
+
+  if (!file) {
+    alert("لطفاً یک عکس انتخاب کنید.");
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("حداکثر حجم عکس ۱۰ مگابایت است.");
+    return;
+  }
+
+  const imageType = file.type || (
+    /\.(jpe?g)$/i.test(file.name) ? "image/jpeg" :
+    /\.png$/i.test(file.name) ? "image/png" :
+    /\.webp$/i.test(file.name) ? "image/webp" : ""
+  );
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(imageType)) {
+    alert("فقط فایل‌های JPG، JPEG، PNG و WEBP مجاز هستند.");
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "در حال ارسال عکس...";
+
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("plato_id", platoId);
+    form.append("category", "funny");
+
+    const response = await fetch(
+      "https://elora-upload.esfandyar223.workers.dev/upload",
+      {
+        method: "POST",
+        body: form
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "آپلود ناموفق بود.");
+    }
+
+    status.textContent = "عکس ارسال شد؛ منتظر تأیید مدیر باشید.";
+    document.getElementById("funnyPlatoId").value = "";
+    fileInput.value = "";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "خطا: " + error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
+  async function loadMemberFunnyPhotos() {
+  const section = document.getElementById("member_funny_photos");
+  if (!section) return;
+
+  const { data, error } = await eloraDB
+    .from("member_funny_photos")
+    .select("id, plato_id, image_url, created_at")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Funny photos error:", error);
+    return;
+  }
+
+  const oldGrid = section.querySelector(".funny-photos-grid");
+  if (oldGrid) oldGrid.remove();
+
+  const grid = document.createElement("div");
+  grid.className = "funny-photos-grid grid";
+
+  (data || []).forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.cssText = "margin:18px 0;padding:16px";
+
+    const image = document.createElement("img");
+    image.src = item.image_url;
+    image.alt = "عکس سوتی اعضا";
+    image.loading = "lazy";
+    image.style.cssText =
+      "width:100%;border-radius:12px;display:block";
+
+    const plato = document.createElement("p");
+    plato.textContent = "📸 PLATO ID: " + item.plato_id;
+    plato.style.cssText =
+      "color:#d4af37;font-weight:bold;margin-top:12px";
+
+    card.append(plato, image);
+    grid.appendChild(card);
+  });
+
+  section.appendChild(grid);
+}
   async function loadMemberFunnyPhotos() {
   const section = document.getElementById("member_funny_photos");
   if (!section) return;
