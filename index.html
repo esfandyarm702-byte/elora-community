@@ -796,7 +796,7 @@ async function loadMemberMusicVideos() {
 
   const { data, error } = await eloraDB
     .from("member_music_videos")
-    .select("id, plato_id, video_url, created_at")
+    .select("id, plato_id, video_url, created_at, caption")
     .eq("published", true)
     .order("created_at", { ascending: false });
 
@@ -828,8 +828,18 @@ async function loadMemberMusicVideos() {
     plato.style.cssText =
       "color:#d4af37;font-weight:bold;margin-top:12px";
 
-    card.append(video, plato);
-    grid.appendChild(card);
+    const caption = document.createElement("p");
+caption.textContent = item.caption || "";
+caption.style.cssText =
+  "color:#e8dfc5;font-size:14px;line-height:2;margin-top:10px;white-space:pre-wrap";
+
+card.append(video, plato);
+
+if (item.caption) {
+  card.appendChild(caption);
+}
+
+grid.appendChild(card);
   });
 
   section.appendChild(grid);
@@ -917,7 +927,7 @@ const { error: uploadError } = await eloraDB.storage
 
   const { data, error } = await eloraDB
     .from("member_scene_videos")
-    .select("id, plato_id, video_url, created_at")
+    .select("id, plato_id, video_url, created_at, caption")
     .eq("published", true)
     .order("created_at", { ascending: false });
 
@@ -950,8 +960,18 @@ const { error: uploadError } = await eloraDB.storage
     plato.style.cssText =
       "color:#d4af37;font-weight:bold;margin-top:12px";
 
-    card.append(video, plato);
-    grid.appendChild(card);
+    const caption = document.createElement("p");
+caption.textContent = item.caption || "";
+caption.style.cssText =
+  "color:#e8dfc5;font-size:14px;line-height:2;margin-top:10px;white-space:pre-wrap";
+
+card.append(video, plato);
+
+if (item.caption) {
+  card.appendChild(caption);
+}
+
+grid.appendChild(card);
   });
 
   section.appendChild(grid);
