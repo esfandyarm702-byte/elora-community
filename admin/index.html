@@ -360,25 +360,44 @@ data.forEach(item => {
     div.append(plato, video, status);
 
     if (!item.published) {
-      const approve = document.createElement("button");
-      approve.textContent = "تأیید و انتشار";
 
-      approve.onclick = async () => {
-        const { error } = await db
-          .from(videoTable)
-          .update({ published: true })
-          .eq("id", item.id);
+  const captionLabel = document.createElement("p");
+  captionLabel.textContent = "کپشن ویدیو:";
 
-        if (error) {
-          alert("خطا در انتشار: " + error.message);
-          return;
-        }
+  const captionInput = document.createElement("textarea");
+  captionInput.placeholder = "کپشن دلخواه را برای این ویدیو بنویس...";
+  captionInput.value = item.caption || "";
+  captionInput.rows = 3;
+  captionInput.style.cssText =
+    "width:100%;padding:12px;box-sizing:border-box;margin:8px 0";
 
-        await loadContent();
-      };
+  div.append(captionLabel, captionInput);
 
-      div.appendChild(approve);
+  const approve = document.createElement("button");
+  approve.textContent = "تأیید و انتشار";
+
+  approve.onclick = async () => {
+
+    const caption = captionInput.value.trim();
+
+    const { error } = await db
+      .from(videoTable)
+      .update({
+        published: true,
+        caption: caption
+      })
+      .eq("id", item.id);
+
+    if (error) {
+      alert("خطا در انتشار: " + error.message);
+      return;
     }
+
+    await loadContent();
+  };
+
+  div.appendChild(approve);
+}
 
     const remove = document.createElement("button");
     remove.textContent = "حذف ویدیو";
