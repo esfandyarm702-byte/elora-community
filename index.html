@@ -501,7 +501,7 @@ async function loadEloraContent(table, sectionId) {
     .from(table)
     .select("*")
     .eq("published", true)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: false });
 
   if (error) {
     console.error("ELORA content error:", error);
@@ -521,7 +521,7 @@ async function loadEloraContent(table, sectionId) {
     card.className = "card";
 
     const number = document.createElement("div");
-    number.textContent = "شماره " + (index + 1);
+    number.textContent = "شماره " + item.sort_order;
     number.style.cssText =
       "color:#d4af37;font-weight:bold;margin-bottom:12px";
     card.appendChild(number);
