@@ -51,6 +51,9 @@ label{display:block;color:#e5d5aa}
 <button onclick="selectTable('birthday_posts')">پست تولد🎂</button>
  <button onclick="selectTable('member_music_videos')">🎬 موزیک ویدیوهای اعضا</button>
  ‌<button onclick="selectTable('member_scene_videos')">🎥 صحنه‌های جذاب اعضا</button>
+ <button onclick="selectTable('member_funny_photos')">
+  📸 سوتی‌های اعضا
+</button>
 <button onclick="selectTable('comments_videos')">کامنت‌های ویدیوها</button>
  <button onclick="selectTable('comments_videos')">کامنت‌های ویدیوها</button>
 <button onclick="selectTable('comments_challenges')">کامنت‌های چالش‌ها</button>
@@ -144,7 +147,8 @@ const names = {
   comments_videos: "کامنت‌های ویدیوها",
   comments_challenges: "کامنت‌های چالش‌ها",
   comments_tournaments: "کامنت‌های تورنمنت‌ها",
-  comments_winners: "کامنت‌های قهرمانان"
+  comments_winners: "کامنت‌های قهرمانان",
+ member_funny_photos: "📸 سوتی‌های اعضا"
 };
 
 let currentTable = "videos";
@@ -196,7 +200,8 @@ async function selectTable(table){
  const isComments = table.startsWith("comments_") || table === "elora_comments";
 const isMemberVideos =
   table === "member_music_videos" ||
-  table === "member_scene_videos";
+  table === "member_scene_videos" ||
+  table === "member_funny_photos";
 
 document.getElementById("contentForm").classList.toggle("hidden", isComments || isMemberVideos);
 document.getElementById("videoField").classList.toggle("hidden", isComments || isMemberVideos);
@@ -271,7 +276,8 @@ console.log("ساخت دکمه حذف برای:", currentTable, item.id);
  }
 if (
   currentTable === "member_music_videos" ||
-  currentTable === "member_scene_videos"
+  currentTable === "member_scene_videos" ||
+  currentTable === "member_funny_photos"
 ) {
   const videoTable = currentTable;
 
@@ -294,7 +300,10 @@ if (!data || !data.length) {
 
 let adminToken = null;
 
-if (videoTable === "member_scene_videos") {
+if (
+  videoTable === "member_scene_videos" ||
+  videoTable === "member_funny_photos"
+) {
   const { data: sessionData, error: sessionError } =
     await db.auth.getSession();
 
@@ -313,11 +322,27 @@ data.forEach(item => {
     const plato = document.createElement("strong");
     plato.textContent = "PLATO ID: " + item.plato_id;
 
-    const video = document.createElement("video");
-    if (videoTable === "member_scene_videos") {
+    const isFunnyPhoto = videoTable === "member_funny_photos";
+
+const media = document.createElement(
+  isFunnyPhoto ? "img" : "video"
+);
+
+const mediaUrl = isFunnyPhoto
+  ? item.image_url
+  : item.video_url;
+ const status = document.createElement("p");
+status.textContent = item.published
+  ? "منتشر شده"
+  : "در انتظار تأیید";
+
+if (
+  videoTable === "member_scene_videos" ||
+  videoTable === "member_funny_photos"
+) {
   (async () => {
     try {
-      const fileUrl = new URL(item.video_url);
+      const fileUrl = new URL(mediaUrl);
       const key = fileUrl.pathname.replace(/^\/file\//, "");
 
       const response = await fetch(
@@ -336,56 +361,64 @@ data.forEach(item => {
         throw new Error("خطا در دریافت پیش‌نمایش: " + response.status);
       }
 
-      const videoBlob = await response.blob();
-      video.src = URL.createObjectURL(videoBlob);
+      const mediaBlob = await response.blob();
+      media.src = URL.createObjectURL(mediaBlob);
 
     } catch (error) {
-      console.error("خطای پیش‌نمایش صحنه:", error);
+      console.error("خطای پیش‌نمایش:", error);
       status.textContent = "پیش‌نمایش بارگذاری نشد: " + error.message;
     }
   })();
 } else {
-  video.src = item.video_url;
+  media.src = mediaUrl;
 }
-    video.controls = true;
-    video.playsInline = true;
-    video.style.cssText =
-      "width:100%;max-width:400px;display:block;margin:12px 0";
 
-    const status = document.createElement("p");
-    status.textContent = item.published
-      ? "منتشر شده"
-      : "در انتظار تأیید";
+if (isFunnyPhoto) {
+  media.alt = "عکس ارسالی عضو";
+} else {
+  media.controls = true;
+  media.playsInline = true;
+}
 
-    div.append(plato, video, status);
+media.style.cssText =
+  "width:100%;max-width:400px;display:block;margin:12px 0";
+
+
+
+div.append(plato, media, status);
 
     if (!item.published) {
 
-  const captionLabel = document.createElement("p");
-  captionLabel.textContent = "کپشن ویدیو:";
+  let captionInput = null;
 
-  const captionInput = document.createElement("textarea");
-  captionInput.placeholder = "کپشن دلخواه را برای این ویدیو بنویس...";
-  captionInput.value = item.caption || "";
-  captionInput.rows = 3;
-  captionInput.style.cssText =
-    "width:100%;padding:12px;box-sizing:border-box;margin:8px 0";
+  if (!isFunnyPhoto) {
+    const captionLabel = document.createElement("p");
+    captionLabel.textContent = "کپشن ویدیو:";
 
-  div.append(captionLabel, captionInput);
+    captionInput = document.createElement("textarea");
+    captionInput.placeholder = "کپشن دلخواه را برای این ویدیو بنویس...";
+    captionInput.value = item.caption || "";
+    captionInput.rows = 3;
+    captionInput.style.cssText =
+      "width:100%;padding:12px;box-sizing:border-box;margin:8px 0";
+
+    div.append(captionLabel, captionInput);
+  }
 
   const approve = document.createElement("button");
   approve.textContent = "تأیید و انتشار";
 
   approve.onclick = async () => {
 
-    const caption = captionInput.value.trim();
+    const updateData = { published: true };
+
+    if (!isFunnyPhoto) {
+      updateData.caption = captionInput.value.trim();
+    }
 
     const { error } = await db
       .from(videoTable)
-      .update({
-        published: true,
-        caption: caption
-      })
+      .update(updateData)
       .eq("id", item.id);
 
     if (error) {
@@ -398,7 +431,6 @@ data.forEach(item => {
 
   div.appendChild(approve);
 }
-
     const remove = document.createElement("button");
     remove.textContent = "حذف ویدیو";
     remove.className = "danger";
@@ -561,50 +593,98 @@ document.getElementById("startTime").value = item.start_time || "";
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-async function deleteContent(id){
- if(!confirm("آیا مطمئنی می‌خواهی این محتوا را حذف کنی؟")) return;
+async function deleteContent(id) {
+  if (!confirm("آیا مطمئنی می‌خواهی این محتوا را حذف کنی؟")) return;
 
- const targetTable = currentTable.startsWith("comments_")
-  ? "elora_comments"
-  : currentTable;
-if (currentTable === "member_music_videos") {
-  const { data: video, error: findError } = await db
-    .from("member_music_videos")
-    .select("video_url")
-    .eq("id", id)
-    .single();
+  const targetTable = currentTable.startsWith("comments_")
+    ? "elora_comments"
+    : currentTable;
 
-  if (findError) {
-    alert("خطا در پیدا کردن ویدیو: " + findError.message);
-    return;
-  }
+  // حذف فایل صحنه‌ها و سوتی‌ها از طریق Worker
+  if (
+    currentTable === "member_scene_videos" ||
+    currentTable === "member_funny_photos"
+  ) {
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
 
-  const filePath = video.video_url.split("/elora_music_videos/")[1];
+    if (sessionError || !sessionData.session) {
+      alert("نشست مدیر معتبر نیست. دوباره وارد شوید.");
+      return;
+    }
 
-  if (filePath) {
-    const { error: storageError } = await db.storage
-      .from("elora_music_videos")
-      .remove([filePath]);
+    try {
+      const response = await fetch(
+        "https://elora-upload.esfandyar223.workers.dev/admin-delete",
+        {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + sessionData.session.access_token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            table: currentTable,
+            id: id
+          })
+        }
+      );
 
-    if (storageError) {
-      alert("فایل ویدیو حذف نشد: " + storageError.message);
+      const result = await response.json();
+
+      if (!response.ok) {
+        alert("حذف انجام نشد: " + (result.error || response.status));
+        return;
+      }
+
+      await loadContent();
+      return;
+
+    } catch (error) {
+      alert("خطا در ارتباط با Worker: " + error.message);
       return;
     }
   }
+
+  // حذف فایل موزیک ویدیو از Supabase Storage
+  if (currentTable === "member_music_videos") {
+    const { data: video, error: findError } = await db
+      .from("member_music_videos")
+      .select("video_url")
+      .eq("id", id)
+      .single();
+
+    if (findError) {
+      alert("خطا در پیدا کردن ویدیو: " + findError.message);
+      return;
+    }
+
+    const filePath = video.video_url.split("/elora_music_videos/")[1];
+
+    if (filePath) {
+      const { error: storageError } = await db.storage
+        .from("elora_music_videos")
+        .remove([filePath]);
+
+      if (storageError) {
+        alert("فایل ویدیو حذف نشد: " + storageError.message);
+        return;
+      }
+    }
+  }
+
+  // حذف رکوردهای سایر جدول‌ها
+  const { error } = await db
+    .from(targetTable)
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("حذف انجام نشد: " + error.message);
+    return;
+  }
+
+  await loadContent();
 }
- const {error} = await db
-  .from(targetTable)
-  .delete()
-  .eq("id",id);
-
- if(error){
-  alert("حذف انجام نشد: " + error.message);
-  return;
- }
-
- await loadContent();
-}
-
 db.auth.getSession().then(({data})=>{
  if(data.session) checkAdmin();
 });
