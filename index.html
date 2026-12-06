@@ -1046,6 +1046,50 @@ grid.appendChild(card);
     button.disabled = false;
   }
 });
+  async function loadMemberFunnyPhotos() {
+  const section = document.getElementById("member_funny_photos");
+  if (!section) return;
+
+  const { data, error } = await eloraDB
+    .from("member_funny_photos")
+    .select("id, plato_id, image_url, created_at")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Funny photos error:", error);
+    return;
+  }
+
+  const oldGrid = section.querySelector(".funny-photos-grid");
+  if (oldGrid) oldGrid.remove();
+
+  const grid = document.createElement("div");
+  grid.className = "funny-photos-grid grid";
+
+  (data || []).forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.cssText = "margin:18px 0;padding:16px";
+
+    const image = document.createElement("img");
+    image.src = item.image_url;
+    image.alt = "عکس سوتی اعضا";
+    image.loading = "lazy";
+    image.style.cssText =
+      "width:100%;border-radius:12px;display:block";
+
+    const plato = document.createElement("p");
+    plato.textContent = "📸 PLATO ID: " + item.plato_id;
+    plato.style.cssText =
+      "color:#d4af37;font-weight:bold;margin-top:12px";
+
+    card.append(plato, image);
+    grid.appendChild(card);
+  });
+
+  section.appendChild(grid);
+}
 async function loadEloraSite() {
   await Promise.all([
     loadEloraContent("videos", "videos"),
@@ -1054,7 +1098,8 @@ async function loadEloraSite() {
     loadEloraContent("winners", "winners"),
     loadEloraContent("birthday_posts", "birthday_posts"),
     loadMemberMusicVideos(),
-    loadMemberSceneVideos()
+    loadMemberSceneVideos(),
+    loadMemberFunnyPhotos()
   ]);
 }
 
